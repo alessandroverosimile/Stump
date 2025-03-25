@@ -130,10 +130,9 @@ class TreePE(id: ElemId, n_attr: Int, n_classes: Int, n_depths: Int, info_bit: I
         io.sample_out.bits.search_for_root := !chosen_type      // If we reached a leaf, set search_for_root
 
         // If we reached a leaf and the sample is valid, add to the score of the voted class the corresponding wheight
-        val oh_offset = UIntToOH(chosen_offset)
         for(i <- 0 until n_classes){
           io.sample_out.bits.scores(i) := scores_bits(i) +
-            (Mux((!chosen_type & is_valid & oh_offset(i)),
+            (Mux((!chosen_type & is_valid & i.U === chosen_offset),
               weights_bits(depth_indicator).asUInt(),
               0.U(16.W)
             )).asFixedPoint(8.BP)
@@ -147,10 +146,9 @@ class TreePE(id: ElemId, n_attr: Int, n_classes: Int, n_depths: Int, info_bit: I
         io.sample_out.bits.search_for_root := !chosen_type || RegNext(queue.bits.search_for_root) // If we chose a leaf or the sample is searching for root, set search_for_root
 
         // If we reached a leaf and the sample is valid and we are not searching for root, add to the score of the voted class the corresponding wheight
-        val oh_offset = UIntToOH(chosen_offset)
         for(i <- 0 until n_classes){
           io.sample_out.bits.scores(i) := scores_bits(i) +
-            (Mux((!RegNext(queue.bits.search_for_root) & !chosen_type & is_valid & oh_offset(i)),
+            (Mux((!RegNext(queue.bits.search_for_root) & !chosen_type & is_valid & i.U === chosen_offset),
               weights_bits(depth_indicator).asUInt(),
               0.U(16.W)
             )).asFixedPoint(8.BP)
