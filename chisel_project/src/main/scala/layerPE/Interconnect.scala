@@ -13,9 +13,12 @@ class LastInterconnectPE(id: ElemId, n_attr: Int, n_classes: Int, n_depths: Int,
         val sample_leaving = Decoupled(new Sample(n_attr,n_classes,n_depths,info_bit,tree_bit))
     })
 
-    val queue = Queue(io.sample_in,4)
+    val queue = Queue(io.sample_in, 1)
 
+    // Connect sample_in bits to outputs
     io.sample_looping.bits := queue.bits
+    io.sample_looping.valid := queue.valid & !queue.bits.dest           // Loop back if dest is false
+
     io.sample_leaving.bits.features := queue.bits.features 
     io.sample_leaving.bits.offset := queue.bits.offset
     io.sample_leaving.bits.shift := queue.bits.shift
@@ -25,10 +28,10 @@ class LastInterconnectPE(id: ElemId, n_attr: Int, n_classes: Int, n_depths: Int,
     io.sample_leaving.bits.weights := queue.bits.weights 
     io.sample_leaving.bits.dest := queue.bits.dest 
     io.sample_leaving.bits.last := queue.bits.last && queue.bits.dest
-    io.sample_looping.valid := queue.valid & !queue.bits.dest
-    io.sample_leaving.valid := queue.valid & queue.bits.dest
     io.sample_leaving.bits.clock_cycles := queue.bits.clock_cycles
+    io.sample_leaving.valid := queue.valid & queue.bits.dest            // Send to voter if dest is true
 
+    // Consume from the queue
     queue.ready := (io.sample_leaving.ready & queue.bits.dest) | (io.sample_looping.ready & !queue.bits.dest)
 
     def linkToDest(increment_pe: IncrementTreePE) {
@@ -51,6 +54,7 @@ class FirstInterconnectPE(id:ElemId, n_attr: Int, n_classes: Int, n_depths: Int,
     val queue_entering = Queue(io.sample_entering,128)
     val queue_looping = Queue(io.sample_looping,128)
 
+    // Round robin arbiter
     val arbiter = Module(new RRArbiter(new Sample(n_attr,n_classes,n_depths,info_bit,tree_bit),2))
     arbiter.io.in(0) <> queue_entering
     arbiter.io.in(1) <> queue_looping

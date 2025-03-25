@@ -12,13 +12,15 @@ class DispatcherPE(id: ElemId, n_attr: Int, n_classes: Int, n_depths: Int, info_
         val samples_out = Vec(n_outs, Decoupled(new Sample(n_attr,n_classes,n_depths,info_bit,tree_bit)))
     })
 
-    val queue = Queue(io.sample_in,3)
+    val queue = Queue(io.sample_in, 3)
 
+    // Each time a sample is fed through sample_in, it gets sent to all samples_out simultaneously
     for(i <- 0 until n_outs){
         io.samples_out(i).bits := queue.bits
         io.samples_out(i).valid := queue.valid
     }
 
+    // The sample gets consumed as soon as the first path consumes it
     queue.ready := io.samples_out(0).ready
 
     def linkToDest(fic: FirstInterconnectPE, i:Int){ 
