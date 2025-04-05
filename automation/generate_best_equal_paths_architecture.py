@@ -190,16 +190,22 @@ def main():
     print("Total PEs ", set_of_pes*max_depth)
 
     template = env.get_template('vivadoScript.tcl.jinja')
-    template.stream(n_pes=set_of_pes*max_depth, dma_bits=dma_bits, trgt_freq=frq, width=int(width/8), dma_bytes=int(dma_bits/8)).dump('vivadoScript.tcl')
 
-    cmd = f"source /xilinx/software/Vivado/2021.2/settings64.sh && vivado -nojournal -nolog -mode batch -source vivadoScript.tcl"
+    # In stump, the number of PEs (which is half of moyogi) is multiplied by 3 because it's used to hook the BRAMs
+    stump_n_pes = set_of_pes * int(math.ceil(float(max_depth) / 2.0))
+    print("Stump PEs ", stump_n_pes)
+    template.stream(n_pes=stump_n_pes*3, dma_bits=dma_bits, trgt_freq=frq, width=int(width/8), dma_bytes=int(dma_bits/8)).dump('vivadoScript.tcl')
+
+    cmd = f"\"C:\\Xilinx\\Vivado\\2021.2\\settings64.bat\" & vivado -nojournal -nolog -mode batch -source vivadoScript.tcl"
     success = os.system(cmd)
 
     if(success > 0):
         print("'project1' failed")
         sys.exit(-10)
-    
-    cmd = "source /xilinx/software/Vivado/2021.2/settings64.sh && vivado -nojournal -nolog -mode batch -source synth_and_impl.tcl"
+
+    # xilinx.com:ac701:part0:1.4 xilinx.com:k24c:part0:1.0 xilinx.com:k24i:part0:1.0 xilinx.com:k26c:part0:1.2 xilinx.com:k26c:part0:1.3 xilinx.com:k26c:part0:1.4 xilinx.com:k26i:part0:1.2 xilinx.com:k26i:part0:1.3 xilinx.com:k26i:part0:1.4 xilinx.com:kcu116:part0:1.4 xilinx.com:kcu116:part0:1.5 xilinx.com:kd240_som:part0:1.0 xilinx.com:kr260_som:part0:1.0 xilinx.com:kr260_som:part0:1.1 xilinx.com:kv260_som:part0:1.2 xilinx.com:kv260_som:part0:1.3 xilinx.com:kv260_som:part0:1.4 xilinx.com:sp701:part0:1.0 xilinx.com:sp701:part0:1.1 xilinx.com:vcu128:part0:1.0 xilinx.com:zc702:part0:1.4 xilinx.com:zcu104:part0:1.1 xilinx.com:zcu106:part0:2.4 xilinx.com:zcu106:part0:2.5 xilinx.com:zcu106:part0:2.6
+
+    cmd = "\"C:\\Xilinx\\Vivado\\2021.2\\settings64.bat\" & vivado -nojournal -nolog -mode batch -source synth_and_impl.tcl"
     success = os.system(cmd)
 
     if(success > 0):
@@ -210,27 +216,30 @@ def main():
     if(success > 0):
         print("Rename of .hwh failed")
 
-    cmd = 'mkdir ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '/'
+    deploydir = '../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '/'
+    cmd = 'mkdir ..\\Deploys\\DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '\\'
+    print(cmd)
     success = os.system(cmd)
     if(success > 0):
         print("Directory not created")
         
-    cmd = 'cp ./block_diagram/block_diagram.gen/sources_1/bd/design_2/hw_handoff/design_2_wrapper.hwh ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '/'
+    cmd = 'cp ./block_diagram/block_diagram.gen/sources_1/bd/design_2/hw_handoff/design_2_wrapper.hwh ' + deploydir
     success = os.system(cmd)
 
-    cmd = 'cp ./block_diagram/block_diagram.runs/impl_1/design_2_wrapper.bit ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '/'
+    cmd = 'cp ./block_diagram/block_diagram.runs/impl_1/design_2_wrapper.bit ' + deploydir
     success = os.system(cmd)
     if(success > 0):
         print("'build' failed")
+        # What is this for?
         cmd = '>> ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + 'Attr' + str(n_attr) + '/FAIL.txt'
         os.system(cmd)
 
-    cmd = 'cp ./block_diagram/block_diagram.gen/utilization_report.txt ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '/'
+    cmd = 'cp ./block_diagram/block_diagram.gen/utilization_report.txt ' + deploydir
     os.system(cmd)
     if(success > 0):
         print("Utilization report not created")
 
-    cmd = 'cp ./block_diagram/block_diagram.gen/timing_report.txt ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '/'
+    cmd = 'cp ./block_diagram/block_diagram.gen/timing_report.txt ' + deploydir
     os.system(cmd)
     if(success > 0):
         print("Timing report not created")

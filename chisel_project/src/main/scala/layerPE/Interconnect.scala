@@ -13,7 +13,7 @@ class LastInterconnectPE(id: ElemId, n_attr: Int, n_classes: Int, n_depths: Int,
         val sample_leaving = Decoupled(new Sample(n_attr,n_classes,n_depths,info_bit,tree_bit))
     })
 
-    val queue = Queue(io.sample_in, 1)
+    val queue = Queue(io.sample_in, 2)
 
     // Connect sample_in bits to outputs
     io.sample_looping.bits := queue.bits

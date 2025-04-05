@@ -20,10 +20,39 @@ class TreePE(id: ElemId, n_attr: Int, n_classes: Int, n_depths: Int, info_bit: I
         val sample_out = Decoupled(new Sample(n_attr,n_classes,n_depths,info_bit,tree_bit))
     })
 
-    val queue = Queue(io.sample_in, 1)
+    val queue = Queue(io.sample_in, 2)
 
     // Connect memory interface read address to the offset of sample_in
-    def connect_mem_to_offset(mem: BRAMLikeIO) {
+    io.mem_root.enable_1 := true.B
+    io.mem_root.addr_1 := queue.bits.offset
+    io.mem_root.write_1 := false.B
+    io.mem_root.dataIn_1 := 0.U
+  
+    io.mem_root.enable_2 := DontCare
+    io.mem_root.addr_2 := DontCare
+    io.mem_root.write_2 := DontCare
+    io.mem_root.dataIn_2 := DontCare
+
+    io.mem_left.enable_1 := true.B
+    io.mem_left.addr_1 := queue.bits.offset
+    io.mem_left.write_1 := false.B
+    io.mem_left.dataIn_1 := 0.U
+  
+    io.mem_left.enable_2 := DontCare
+    io.mem_left.addr_2 := DontCare
+    io.mem_left.write_2 := DontCare
+    io.mem_left.dataIn_2 := DontCare
+
+    io.mem_right.enable_1 := true.B
+    io.mem_right.addr_1 := queue.bits.offset
+    io.mem_right.write_1 := false.B
+    io.mem_right.dataIn_1 := 0.U
+  
+    io.mem_right.enable_2 := DontCare
+    io.mem_right.addr_2 := DontCare
+    io.mem_right.write_2 := DontCare
+    io.mem_right.dataIn_2 := DontCare
+    /*def connect_mem_to_offset(mem: BRAMLikeIO) {
       mem.enable_1 := true.B
       mem.addr_1 := queue.bits.offset
       mem.write_1 := false.B
@@ -37,7 +66,7 @@ class TreePE(id: ElemId, n_attr: Int, n_classes: Int, n_depths: Int, info_bit: I
 
     connect_mem_to_offset(io.mem_root);
     connect_mem_to_offset(io.mem_left);
-    connect_mem_to_offset(io.mem_right);
+    connect_mem_to_offset(io.mem_right);*/
 
     //Decode Node instruction
     when(RegNext(queue.valid)){
