@@ -187,13 +187,16 @@ def main():
 
     os.chdir("../automation")
 
-    print("Total PEs ", set_of_pes*max_depth)
-
-    template = env.get_template('vivadoScript.tcl.jinja')
-
     # In stump, the number of PEs (which is half of moyogi) is multiplied by 3 because it's used to hook the BRAMs
     stump_n_pes = set_of_pes * int(math.ceil(float(max_depth) / 2.0))
-    print("Stump PEs ", stump_n_pes)
+    print("Total PEs ", stump_n_pes)
+
+
+    #
+    # Create block design 
+    #
+
+    template = env.get_template('vivadoScript.tcl.jinja')
     template.stream(n_pes=stump_n_pes*3, dma_bits=dma_bits, trgt_freq=frq, width=int(width/8), dma_bytes=int(dma_bits/8)).dump('vivadoScript.tcl')
 
     cmd = f"\"C:\\Xilinx\\Vivado\\2021.2\\settings64.bat\" & vivado -nojournal -nolog -mode batch -source vivadoScript.tcl"
@@ -203,7 +206,12 @@ def main():
         print("'project1' failed")
         sys.exit(-10)
 
-    # xilinx.com:ac701:part0:1.4 xilinx.com:k24c:part0:1.0 xilinx.com:k24i:part0:1.0 xilinx.com:k26c:part0:1.2 xilinx.com:k26c:part0:1.3 xilinx.com:k26c:part0:1.4 xilinx.com:k26i:part0:1.2 xilinx.com:k26i:part0:1.3 xilinx.com:k26i:part0:1.4 xilinx.com:kcu116:part0:1.4 xilinx.com:kcu116:part0:1.5 xilinx.com:kd240_som:part0:1.0 xilinx.com:kr260_som:part0:1.0 xilinx.com:kr260_som:part0:1.1 xilinx.com:kv260_som:part0:1.2 xilinx.com:kv260_som:part0:1.3 xilinx.com:kv260_som:part0:1.4 xilinx.com:sp701:part0:1.0 xilinx.com:sp701:part0:1.1 xilinx.com:vcu128:part0:1.0 xilinx.com:zc702:part0:1.4 xilinx.com:zcu104:part0:1.1 xilinx.com:zcu106:part0:2.4 xilinx.com:zcu106:part0:2.5 xilinx.com:zcu106:part0:2.6
+    # 
+    # Run sythesis, implementation and bitstream generation
+    # 
+
+    template = env.get_template('synth_and_impl.tcl.jinja')
+    template.stream(n_brams_per_path=int(math.ceil(float(max_depth) / 2.0))*3, n_paths=n_paths).dump('synth_and_impl.tcl')
 
     cmd = "\"C:\\Xilinx\\Vivado\\2021.2\\settings64.bat\" & vivado -nojournal -nolog -mode batch -source synth_and_impl.tcl"
     success = os.system(cmd)
@@ -243,6 +251,62 @@ def main():
     os.system(cmd)
     if(success > 0):
         print("Timing report not created")
+
+    cmd = 'cp ./bram_info.txt ' + deploydir
+    os.system(cmd)
+    if(success > 0):
+        print("BRAM info not created")
+    
+    # 
+    # Generate MMI file
+    # 
+
+    brams = []
+    with open("./bram_info.txt", "r") as file:
+        for line in file:
+            if line.strip() != "":
+                brams.append(line.strip())
+
+    mmi = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <MemInfo Version="1" Minor="0">
+        <Processor Endianness="Little" InstPath="zynq_ultra_ps_e_0">
+    """
+
+    for i in range(int(len(brams)/2)):
+        placement0 = brams[i * 2].split("_")[1]
+        placement1 = brams[i * 2 + 1].split("_")[1]
+        begin = i * 2048
+        end = begin + 2047
+        mmi += f"""
+        <AddressSpace Name="stump_bram_{i}" Begin="{begin}" End="{end}" CoreMemory_Width="32">
+            <BusBlock>
+                <BitLane MemType="RAMB32" Placement="{placement0}">
+                    <DataWidth MSB="31" LSB="0"/>
+                    <AddressRange Begin="0" End="2047"/>
+                    <Parity ON="false" NumBits="0"/>
+                </BitLane>
+                <BitLane MemType="RAMB32" Placement="{placement1}">
+                    <DataWidth MSB="63" LSB="32"/>
+                    <AddressRange Begin="0" End="2047"/>
+                    <Parity ON="false" NumBits="0"/>
+                </BitLane>
+            </BusBlock>
+        </AddressSpace>
+        """
+
+    mmi += """
+        </Processor>
+        <Config>
+            <Option Name="Part" Val="xczu3eg-sbva484-1-i"/>
+        </Config>
+    </MemInfo>
+    """
+
+
+    with open(deploydir + "memory_map.mmi", "w") as file:
+        file.write(mmi)
+
 
     print("Synthesis with " + str(max_depth) + " depth, " + str(n_trees) + " estimators in " + str(n_paths) + " paths with " + str(n_attr) + " attributes completed")
 

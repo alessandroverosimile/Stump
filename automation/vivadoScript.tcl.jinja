@@ -54,17 +54,41 @@ connect_bd_net [get_bd_pins rst_ps8_0_${actual_freq_mhz}M/peripheral_aresetn] [g
 connect_bd_net [get_bd_pins not_port_0/b] [get_bd_pins TreePEsWrapper_0/reset]
 apply_bd_automation -rule xilinx.com:bd_rule:clkrst -config { Clk {/zynq_ultra_ps_e_0/pl_clk0 ({{trgt_freq}} MHz)} Freq { {{-trgt_freq-}} } Ref_Clk0 {} Ref_Clk1 {} Ref_Clk2 {}}  [get_bd_pins TreePEsWrapper_0/clock]
 
+# Constant low
+set const0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const0 ] 
+set_property -dict [list CONFIG.CONST_VAL {0} ] $const0
+
+# Constant address
+set const_addr [create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_addr]
+set_property -dict [list CONFIG.CONST_WIDTH {13} CONFIG.CONST_VAL {0} ] $const_addr
+
+# Constant wrdata
+set const_wrdata [create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_wrdata]
+set_property -dict [list CONFIG.CONST_WIDTH {32} CONFIG.CONST_VAL {0} ] $const_wrdata
+
+# Constant write enable
+set const_we [create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 const_we]
+set_property -dict [list CONFIG.CONST_WIDTH {4} CONFIG.CONST_VAL {0} ] $const_we
+
+# Connect unused pins
 for {set i 0} {$i < {{n_pes}}} {incr i} {
-    create_bd_cell -type ip -vlnv xilinx.com:ip:axi_bram_ctrl:4.1 axi_bram_ctrl_${i}
-    set_property -dict [list CONFIG.SINGLE_PORT_BRAM {1}] [get_bd_cells axi_bram_ctrl_${i}]
-    connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_addr_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_addr_a]
-    connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_rddata_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_rddata_a]
-    connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_we_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_we_a]
-    connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_rst_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_rst_a]
-    connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_en_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_en_a]
-    connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_wrdata_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_wrdata_a]
-    connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_clk_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_clk_a]
-    apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { Clk_master {/zynq_ultra_ps_e_0/pl_clk0 ({{trgt_freq}} MHz)} Clk_slave {Auto} Clk_xbar {/zynq_ultra_ps_e_0/pl_clk0 ({{trgt_freq}} MHz)} Master {/zynq_ultra_ps_e_0/M_AXI_HPM0_FPD} Slave {/axi_bram_ctrl_${i}/S_AXI} ddr_seg {Auto} intc_ip {/ps8_0_axi_periph} master_apm {0}}  [get_bd_intf_pins axi_bram_ctrl_${i}/S_AXI]
+    connect_bd_net [get_bd_pins $const_addr/dout] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_addr_a]
+    connect_bd_net [get_bd_pins $const_we/dout] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_we_a]
+    connect_bd_net [get_bd_pins $const0/dout] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_rst_a]
+    connect_bd_net [get_bd_pins $const0/dout] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_en_a]
+    connect_bd_net [get_bd_pins $const_wrdata/dout] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_wrdata_a]
+    connect_bd_net [get_bd_pins zynq_ultra_ps_e_0/pl_clk0] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_clk_a]
+
+    # create_bd_cell -type ip -vlnv xilinx.com:ip:axi_bram_ctrl:4.1 axi_bram_ctrl_${i}
+    # set_property -dict [list CONFIG.SINGLE_PORT_BRAM {1}] [get_bd_cells axi_bram_ctrl_${i}]
+    # connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_addr_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_addr_a]
+    # connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_rddata_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_rddata_a]
+    # connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_we_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_we_a]
+    # connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_rst_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_rst_a]
+    # connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_en_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_en_a]
+    # connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_wrdata_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_wrdata_a]
+    # connect_bd_net [get_bd_pins axi_bram_ctrl_${i}/bram_clk_a] [get_bd_pins TreePEsWrapper_0/brams_io_${i}_bram_clk_a]
+    # apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { Clk_master {/zynq_ultra_ps_e_0/pl_clk0 ({{trgt_freq}} MHz)} Clk_slave {Auto} Clk_xbar {/zynq_ultra_ps_e_0/pl_clk0 ({{trgt_freq}} MHz)} Master {/zynq_ultra_ps_e_0/M_AXI_HPM0_FPD} Slave {/axi_bram_ctrl_${i}/S_AXI} ddr_seg {Auto} intc_ip {/ps8_0_axi_periph} master_apm {0}}  [get_bd_intf_pins axi_bram_ctrl_${i}/S_AXI]
 }
 
 set_property top design_2_wrapper [current_fileset]

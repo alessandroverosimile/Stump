@@ -21,8 +21,11 @@ old_components/*
 automation/block_diagram/*
 vivado_project/*
 automation/vivadoScript.tcl
+automation/synth_and_impl.tcl
 automation/tryDiffNPaths.py
 Results/*
+automation/bram_info.txt
+automation/stump.mmi
 
 ### XilinxISE template
 # intermediate build files
