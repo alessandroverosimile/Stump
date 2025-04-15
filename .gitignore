@@ -369,3 +369,6 @@ hs_err_pid*
 
 __pycache__/
 software_host/datasets
+software_host/Deploys
+software_host/instructions.mem
+software_host/update_mem_debug.txt
