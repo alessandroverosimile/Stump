@@ -252,10 +252,10 @@ def main():
     if(success > 0):
         print("Timing report not created")
 
-    cmd = 'cp ./bram_info.txt ' + deploydir
-    os.system(cmd)
-    if(success > 0):
-        print("BRAM info not created")
+    # cmd = 'cp ./bram_info.txt ' + deploydir
+    # os.system(cmd)
+    # if(success > 0):
+    #     print("BRAM info not created")
     
     # 
     # Generate MMI file

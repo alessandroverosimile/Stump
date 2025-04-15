@@ -1,0 +1,106 @@
+Copyright 1986-2021 Xilinx, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2021.2 (win64) Build 3367213 Tue Oct 19 02:48:09 MDT 2021
+| Date              : Tue Apr  8 09:56:45 2025
+| Host              : SurfaceGilles running 64-bit major release  (build 9200)
+| Command           : report_timing -file ./block_diagram/block_diagram.gen/timing_report.txt
+| Design            : design_2_wrapper
+| Device            : xczu3eg-sbva484
+| Speed File        : -1  PRODUCTION 1.29 08-03-2020
+| Temperature Grade : I
+----------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.053ns  (required time - arrival time)
+  Source:                 design_2_i/TreePEsWrapper_0/inst/brams_3_2/bram_1/mem_reg_bram_1/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E2 clocked by clk_pl_0  {rise@0.000ns fall@3.000ns period=6.000ns})
+  Destination:            design_2_i/TreePEsWrapper_0/inst/pes_2_2/pe_/queue/ram_scores_4_reg_0_1_0_13/RAMG_D1/I
+                            (rising edge-triggered cell RAMD32 clocked by clk_pl_0  {rise@0.000ns fall@3.000ns period=6.000ns})
+  Path Group:             clk_pl_0
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            6.000ns  (clk_pl_0 rise@6.000ns - clk_pl_0 rise@0.000ns)
+  Data Path Delay:        5.418ns  (logic 2.502ns (46.179%)  route 2.916ns (53.821%))
+  Logic Levels:           11  (CARRY8=4 LUT3=1 LUT4=2 LUT6=4)
+  Clock Path Skew:        -0.297ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.723ns = ( 7.723 - 6.000 ) 
+    Source Clock Delay      (SCD):    2.122ns
+    Clock Pessimism Removal (CPR):    0.102ns
+  Clock Uncertainty:      0.147ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.285ns
+    Phase Error              (PE):    0.000ns
+  Clock Net Delay (Source):      1.915ns (routing 0.638ns, distribution 1.277ns)
+  Clock Net Delay (Destination): 1.556ns (routing 0.576ns, distribution 0.980ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_pl_0 rise edge)
+                                                      0.000     0.000 r  
+    PS8_X0Y0             PS8                          0.000     0.000 r  design_2_i/zynq_ultra_ps_e_0/inst/PS8_i/PLCLK[0]
+                         net (fo=1, routed)           0.178     0.178    design_2_i/zynq_ultra_ps_e_0/inst/pl_clk_unbuffered[0]
+    BUFG_PS_X0Y58        BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.029     0.207 r  design_2_i/zynq_ultra_ps_e_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+    X0Y1 (CLOCK_ROOT)    net (fo=38793, routed)       1.915     2.122    design_2_i/TreePEsWrapper_0/inst/brams_3_2/bram_1/brams_io_21_bram_clk_a
+    RAMB36_X0Y26         RAMB36E2                                     r  design_2_i/TreePEsWrapper_0/inst/brams_3_2/bram_1/mem_reg_bram_1/CLKARDCLK
+  -------------------------------------------------------------------    -------------------
+    RAMB36_X0Y26         RAMB36E2 (Prop_RAMB36E2_RAMB36_CLKARDCLK_DOUTADOUT[8])
+                                                      0.966     3.088 r  design_2_i/TreePEsWrapper_0/inst/brams_3_2/bram_1/mem_reg_bram_1/DOUTADOUT[8]
+                         net (fo=48, routed)          0.500     3.588    design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/brams_io_21_bram_rddata_a[0]
+    SLICE_X8Y134         LUT6 (Prop_C6LUT_SLICEL_I4_O)
+                                                      0.098     3.686 r  design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/root_cmp_carry_i_48__6/O
+                         net (fo=1, routed)           0.169     3.855    design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/root_cmp_carry_i_48__6_n_0
+    SLICE_X8Y132         LUT6 (Prop_G6LUT_SLICEL_I5_O)
+                                                      0.114     3.969 r  design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/root_cmp_carry_i_32__6/O
+                         net (fo=2, routed)           0.228     4.197    design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/features_bits_4_reg[8]_0
+    SLICE_X7Y131         LUT4 (Prop_A6LUT_SLICEL_I2_O)
+                                                      0.149     4.346 r  design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/root_cmp_carry_i_16__6/O
+                         net (fo=1, routed)           0.011     4.357    design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/root_cmp_carry_i_16__6_n_0
+    SLICE_X7Y131         CARRY8 (Prop_CARRY8_SLICEL_S[0]_CO[7])
+                                                      0.238     4.595 f  design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/root_cmp_carry/CO[7]
+                         net (fo=1, routed)           0.028     4.623    design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/root_cmp_carry_n_0
+    SLICE_X7Y132         CARRY8 (Prop_CARRY8_SLICEL_CI_CO[3])
+                                                      0.077     4.700 f  design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/root_cmp_carry__0/CO[3]
+                         net (fo=34, routed)          0.552     5.252    design_2_i/TreePEsWrapper_0/inst/brams_5_2/bram_1/io_sample_out_bits_scores_0_carry_i_11__6[0]
+    SLICE_X13Y130        LUT4 (Prop_H6LUT_SLICEL_I1_O)
+                                                      0.179     5.431 r  design_2_i/TreePEsWrapper_0/inst/brams_5_2/bram_1/ram_features_0_reg_0_1_28_31_i_23__7/O
+                         net (fo=1, routed)           0.114     5.545    design_2_i/TreePEsWrapper_0/inst/brams_3_2/bram_1/ram_features_0_reg_0_1_28_31_i_1__8
+    SLICE_X13Y129        LUT6 (Prop_B6LUT_SLICEL_I0_O)
+                                                      0.100     5.645 r  design_2_i/TreePEsWrapper_0/inst/brams_3_2/bram_1/ram_features_0_reg_0_1_28_31_i_12__5/O
+                         net (fo=5, routed)           0.306     5.951    design_2_i/TreePEsWrapper_0/inst/brams_3_2/bram_1/mem_reg_bram_0_2
+    SLICE_X9Y128         LUT3 (Prop_C6LUT_SLICEM_I1_O)
+                                                      0.098     6.049 r  design_2_i/TreePEsWrapper_0/inst/brams_3_2/bram_1/io_sample_out_bits_scores_0_carry_i_12__6/O
+                         net (fo=32, routed)          0.574     6.623    design_2_i/TreePEsWrapper_0/inst/brams_3_2/bram_1/io_sample_out_bits_scores_0_carry_i_12__6_n_0
+    SLICE_X10Y116        LUT6 (Prop_A6LUT_SLICEL_I1_O)
+                                                      0.100     6.723 r  design_2_i/TreePEsWrapper_0/inst/brams_3_2/bram_1/io_sample_out_bits_scores_4_carry_i_8__5/O
+                         net (fo=1, routed)           0.011     6.734    design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/scores_bits_4_reg[1]_0[0]
+    SLICE_X10Y116        CARRY8 (Prop_CARRY8_SLICEL_S[0]_CO[7])
+                                                      0.238     6.972 r  design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/io_sample_out_bits_scores_4_carry/CO[7]
+                         net (fo=1, routed)           0.028     7.000    design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/io_sample_out_bits_scores_4_carry_n_0
+    SLICE_X10Y117        CARRY8 (Prop_CARRY8_SLICEL_CI_O[5])
+                                                      0.145     7.145 r  design_2_i/TreePEsWrapper_0/inst/pes_1_2/pe_/io_sample_out_bits_scores_4_carry__0/O[5]
+                         net (fo=1, routed)           0.395     7.540    design_2_i/TreePEsWrapper_0/inst/pes_2_2/pe_/queue/ram_scores_4_reg_0_1_0_13/DIG1
+    SLICE_X9Y117         RAMD32                                       r  design_2_i/TreePEsWrapper_0/inst/pes_2_2/pe_/queue/ram_scores_4_reg_0_1_0_13/RAMG_D1/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_pl_0 rise edge)
+                                                      6.000     6.000 r  
+    PS8_X0Y0             PS8                          0.000     6.000 r  design_2_i/zynq_ultra_ps_e_0/inst/PS8_i/PLCLK[0]
+                         net (fo=1, routed)           0.140     6.140    design_2_i/zynq_ultra_ps_e_0/inst/pl_clk_unbuffered[0]
+    BUFG_PS_X0Y58        BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.027     6.167 r  design_2_i/zynq_ultra_ps_e_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+    X0Y1 (CLOCK_ROOT)    net (fo=38793, routed)       1.556     7.723    design_2_i/TreePEsWrapper_0/inst/pes_2_2/pe_/queue/ram_scores_4_reg_0_1_0_13/WCLK
+    SLICE_X9Y117         RAMD32                                       r  design_2_i/TreePEsWrapper_0/inst/pes_2_2/pe_/queue/ram_scores_4_reg_0_1_0_13/RAMG_D1/CLK
+                         clock pessimism              0.102     7.825    
+                         clock uncertainty           -0.147     7.678    
+    SLICE_X9Y117         RAMD32 (Setup_G6LUT_SLICEM_CLK_I)
+                                                     -0.085     7.593    design_2_i/TreePEsWrapper_0/inst/pes_2_2/pe_/queue/ram_scores_4_reg_0_1_0_13/RAMG_D1
+  -------------------------------------------------------------------
+                         required time                          7.593    
+                         arrival time                          -7.540    
+  -------------------------------------------------------------------
+                         slack                                  0.053    
+
+
+
+
