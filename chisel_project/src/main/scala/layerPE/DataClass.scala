@@ -84,13 +84,13 @@ class StumpInstHi(attr_bit: Int, info_bit: Int) extends Bundle { // Higher 64 bi
     val left_rightChildType = Bool()
     val right_attr_id = UInt(attr_bit.W)
     val left_attr_id = UInt(attr_bit.W)
-    val padding3 = UInt((13 - attr_bit*2).W)        // Padding for... reasons
+    val padding3 = UInt(2.W)                        // Padding for... reasons
 
     // 47:32
+    val padding2 = UInt((5 - attr_bit).W)           // Padding for... reasons
     val left_leftChildType = Bool()
     val root_attr_id = UInt(attr_bit.W)
     val right_rightChildInfo = UInt(info_bit.W)
-    val padding2 = UInt((5 - attr_bit).W)           // Padding for... reasons
 
     // 31:16
     val root_rightChildType = Bool()
