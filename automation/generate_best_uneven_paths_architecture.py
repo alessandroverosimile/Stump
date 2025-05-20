@@ -347,17 +347,38 @@ def main():
 
     print("Total PEs ", np.sum(best_combination))
 
-    template = env.get_template('vivadoScript.tcl.jinja')
-    template.stream(n_pes=np.sum(best_combination), dma_bits=dma_bits, trgt_freq=frq, width=int(width/8), dma_bytes=int(dma_bits/8)).dump('vivadoScript.tcl')
+    # In stump, the number of PEs (which is half of moyogi) is multiplied by 3 because it's used to hook the BRAMs
+    stump_n_pes = 0
+    for d in best_combination:
+        stump_n_pes += int(math.ceil(float(d) / 2.0))
+    print("Total PEs ", stump_n_pes)
 
-    cmd = f"source /xilinx/software/Vivado/2021.2/settings64.sh && vivado -nojournal -nolog -mode batch -source vivadoScript.tcl"
+    sys.exit(0)
+
+
+    #
+    # Create block design 
+    #
+
+
+    template = env.get_template('vivadoScript.tcl.jinja')
+    template.stream(n_pes=stump_n_pes*3, dma_bits=dma_bits, trgt_freq=frq, width=int(width/8), dma_bytes=int(dma_bits/8)).dump('vivadoScript.tcl')
+
+    cmd = f"\"C:\\Xilinx\\Vivado\\2021.2\\settings64.bat\" & vivado -nojournal -nolog -mode batch -source vivadoScript.tcl"
     success = os.system(cmd)
 
     if(success > 0):
         print("'project1' failed")
         sys.exit(-10)
+
+    # 
+    # Run sythesis, implementation and bitstream generation
+    # 
+
+    template = env.get_template('synth_and_impl.tcl.jinja')
+    template.stream(n_brams_per_path=int(math.ceil(float(max_depth) / 2.0))*3, n_paths=n_paths).dump('synth_and_impl.tcl')
     
-    cmd = "source /xilinx/software/Vivado/2021.2/settings64.sh && vivado -nojournal -nolog -mode batch -source synth_and_impl.tcl"
+    cmd = "\"C:\\Xilinx\\Vivado\\2021.2\\settings64.bat\" & vivado -nojournal -nolog -mode batch -source synth_and_impl.tcl"
     success = os.system(cmd)
 
     if(success > 0):
@@ -368,33 +389,85 @@ def main():
     if(success > 0):
         print("Rename of .hwh failed")
 
-    cmd = 'mkdir ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '-' + str(choice) + '/'
+    deploydir = '../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '-' + str(choice) + '/'
+
+    cmd = 'mkdir ..\\Deploys\\DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '\\'
     success = os.system(cmd)
     if(success > 0):
         print("Directory not created")
         
-    cmd = 'cp ./block_diagram/block_diagram.gen/sources_1/bd/design_2/hw_handoff/design_2_wrapper.hwh ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '-' + str(choice) + '/'
+    cmd = 'cp ./block_diagram/block_diagram.gen/sources_1/bd/design_2/hw_handoff/design_2_wrapper.hwh ' + deploydir
     success = os.system(cmd)
 
-    cmd = 'cp ./block_diagram/block_diagram.runs/impl_1/design_2_wrapper.bit ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '-' + str(choice) + '/'
+    cmd = 'cp ./block_diagram/block_diagram.runs/impl_1/design_2_wrapper.bit ' + deploydir
     success = os.system(cmd)
     if(success > 0):
         print("'build' failed")
         cmd = '>> ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + 'Attr' + str(n_attr) + '-' + str(choice) + '/FAIL.txt'
         os.system(cmd)
 
-    cmd = 'cp ./block_diagram/block_diagram.gen/utilization_report.txt ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '-' + str(choice) + '/'
+    cmd = 'cp ./block_diagram/block_diagram.gen/utilization_report.txt ' + deploydir
     os.system(cmd)
     if(success > 0):
         print("Utilization report not created")
 
-    cmd = 'cp ./block_diagram/block_diagram.gen/timing_report.txt ../Deploys/DeployParametricDepth' + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '-' + str(choice) + '/'
+    cmd = 'cp ./block_diagram/block_diagram.gen/timing_report.txt ' + deploydir
     os.system(cmd)
     if(success > 0):
         print("Timing report not created")
 
     cmd = "echo " + str(best_combination) + str(best_path_distribution) + " > ../Deploys/DeployParametricDepth" + str(max_depth) + 'Trees' + str(n_trees) + 'Frq' + str(frq) + 'Paths' + str(n_paths) + 'Attr' + str(n_attr) + '-' + str(choice) + '/description.txt' 
     os.system(cmd)
+
+    # 
+    # Generate MMI file
+    # 
+
+    brams = []
+    with open("./bram_info.txt", "r") as file:
+        for line in file:
+            if line.strip() != "":
+                brams.append(line.strip())
+
+    mmi = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <MemInfo Version="1" Minor="0">
+        <Processor Endianness="Little" InstPath="zynq_ultra_ps_e_0">
+    """
+
+    for i in range(int(len(brams)/2)):
+        placement0 = brams[i * 2].split("_")[1]
+        placement1 = brams[i * 2 + 1].split("_")[1]
+        begin = i * 2048
+        end = begin + 2047
+        mmi += f"""
+        <AddressSpace Name="stump_bram_{i}" Begin="{begin}" End="{end}" CoreMemory_Width="32">
+            <BusBlock>
+                <BitLane MemType="RAMB32" Placement="{placement0}">
+                    <DataWidth MSB="31" LSB="0"/>
+                    <AddressRange Begin="0" End="2047"/>
+                    <Parity ON="false" NumBits="0"/>
+                </BitLane>
+                <BitLane MemType="RAMB32" Placement="{placement1}">
+                    <DataWidth MSB="63" LSB="32"/>
+                    <AddressRange Begin="0" End="2047"/>
+                    <Parity ON="false" NumBits="0"/>
+                </BitLane>
+            </BusBlock>
+        </AddressSpace>
+        """
+
+    mmi += """
+        </Processor>
+        <Config>
+            <Option Name="Part" Val="xczu3eg-sbva484-1-i"/>
+        </Config>
+    </MemInfo>
+    """
+
+
+    with open(deploydir + "memory_map.mmi", "w") as file:
+        file.write(mmi)
     
     print("Synthesis with " + str(max_depth) + " depth, " + str(n_trees) + " estimators in " + str(n_paths) + " paths with " + str(n_attr) + " attributes completed")
     

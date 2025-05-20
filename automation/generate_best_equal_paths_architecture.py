@@ -165,6 +165,7 @@ def main():
     
     print("N paths", n_paths)
     print("Best width", best_width)
+    print("Min width", width)
     print("Expected consumption", expected_consumption)
     print("Expected wns", expected_wns)
     
@@ -191,13 +192,17 @@ def main():
     stump_n_pes = set_of_pes * int(math.ceil(float(max_depth) / 2.0))
     print("Total PEs ", stump_n_pes)
 
-
     #
     # Create block design 
     #
 
+    cmd = 'yes "yes" | rm ./block_diagram/ -r'
+    os.system(cmd)
+    if(success > 0):
+        print("Old block_diagram not deleted")
+
     template = env.get_template('vivadoScript.tcl.jinja')
-    template.stream(n_pes=stump_n_pes*3, dma_bits=dma_bits, trgt_freq=frq, width=int(width/8), dma_bytes=int(dma_bits/8)).dump('vivadoScript.tcl')
+    template.stream(n_pes=stump_n_pes*2, dma_bits=dma_bits, trgt_freq=frq, width=int(width/8), dma_bytes=int(dma_bits/8)).dump('vivadoScript.tcl')
 
     cmd = f"\"C:\\Xilinx\\Vivado\\2021.2\\settings64.bat\" & vivado -nojournal -nolog -mode batch -source vivadoScript.tcl"
     success = os.system(cmd)
@@ -211,7 +216,7 @@ def main():
     # 
 
     template = env.get_template('synth_and_impl.tcl.jinja')
-    template.stream(n_brams_per_path=int(math.ceil(float(max_depth) / 2.0))*3, n_paths=n_paths).dump('synth_and_impl.tcl')
+    template.stream(n_brams_per_path=int(math.ceil(float(max_depth) / 2.0))*2, n_paths=n_paths).dump('synth_and_impl.tcl')
 
     cmd = "\"C:\\Xilinx\\Vivado\\2021.2\\settings64.bat\" & vivado -nojournal -nolog -mode batch -source synth_and_impl.tcl"
     success = os.system(cmd)

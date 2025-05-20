@@ -31,8 +31,10 @@ object UnevenPathsVerilogGenerator extends App{
     var structure_list = List.empty[List[Int]]              // List of lenght and loop count of each path
 
     // The remaining command line arguments define the characteristics of each path
+    println("Structure:")
     for (i <- 0 until n_paths){
         structure_list = structure_list :+ List(args(7+i).toInt,args(7+n_paths+i).toInt)
+        println(f"${List(args(7+i).toInt,args(7+n_paths+i).toInt)}")
     }
 
     println("Architecture splitted in %d paths".format(n_paths))

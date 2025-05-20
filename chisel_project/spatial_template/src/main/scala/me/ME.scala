@@ -205,10 +205,15 @@ class BRAMBlackBoxAsymm(width_a: Int, width_b: Int, addr_width: Int) extends Mod
     bram_1.io.a_addr := Mux(io.a_en, (io.a_addr >> 2), (io.b_addr << 1)) 
     bram_1.io.a_din := Mux(io.a_en, io.a_din, io.b_din(width_a-1,0))
     io.b_dout := Cat(bram_1.io.b_dout, bram_1.io.a_dout)
+    // io.b_dout := Cat(
+    //   Cat(bram_1.io.b_dout(33, 18), bram_1.io.b_dout(15, 0)),
+    //   Cat(bram_1.io.a_dout(33, 18), bram_1.io.a_dout(15, 0))
+    // )
     bram_1.io.b_wr := Mux(io.a_en, false.B, io.b_wr)
     bram_1.io.b_addr := (io.b_addr << 1) + 1.U
     bram_1.io.b_din := io.b_din(width_b-1,width_a)
     io.a_dout := bram_1.io.a_dout
+    // io.a_dout := Cat(bram_1.io.a_dout(33, 18), bram_1.io.a_dout(15, 0))
     bram_1.io.clk := io.clk
 
 }

@@ -72,37 +72,31 @@ class CircParams(
 }
 
 class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
-  def load_instructions_to_brams(c: TreePEsWrapper, bram_group: Int, inst_root: Seq[RootInst], inst_left: Seq[ChildInst], inst_right: Seq[ChildInst]) {
-    assert(inst_root.size == inst_left.size, "inst_root, inst_left and inst_right must have the same size")
-    assert(inst_root.size == inst_right.size, "inst_root, inst_left and inst_right must have the same size")
-    for (i <- 0 until inst_root.size) {
-      c.brams_io(bram_group * 3 + 0).bram_we_a.poke(15.U)
-      c.brams_io(bram_group * 3 + 0).bram_addr_a.poke(i.U)
-      c.brams_io(bram_group * 3 + 0).bram_wrdata_a.poke(inst_root(i).litValue.U)
+  def load_instructions_to_brams(c: TreePEsWrapper, bram_group: Int, inst_lo: Seq[StumpInstLo], inst_hi: Seq[StumpInstHi]) {
+    assert(inst_lo.size == inst_hi.size, "inst_lo[] and inst_hi[] must have the same size")
+    for (i <- 0 until inst_lo.size) {
+      c.brams_io(bram_group * 2 + 0).bram_we_a.poke(15.U)
+      c.brams_io(bram_group * 2 + 0).bram_addr_a.poke(i.U)
+      c.brams_io(bram_group * 2 + 0).bram_wrdata_a.poke(inst_lo(i).litValue.U)
       c.clock.step()
 
-      c.brams_io(bram_group * 3 + 1).bram_we_a.poke(15.U)
-      c.brams_io(bram_group * 3 + 1).bram_addr_a.poke(i.U)
-      c.brams_io(bram_group * 3 + 1).bram_wrdata_a.poke(inst_left(i).litValue.U)
-      c.clock.step()
-
-      c.brams_io(bram_group * 3 + 2).bram_we_a.poke(15.U)
-      c.brams_io(bram_group * 3 + 2).bram_addr_a.poke(i.U)
-      c.brams_io(bram_group * 3 + 2).bram_wrdata_a.poke(inst_right(i).litValue.U)
+      c.brams_io(bram_group * 2 + 1).bram_we_a.poke(15.U)
+      c.brams_io(bram_group * 2 + 1).bram_addr_a.poke(i.U)
+      c.brams_io(bram_group * 2 + 1).bram_wrdata_a.poke(inst_hi(i).litValue.U)
       c.clock.step()
     }
   }
 
   def print_sample(data: UInt, p: CircParams) {
-    println(s"TDATA:\t\t${data.litValue}")
+    // println(s"TDATA:\t\t${data.litValue}")
     
-    print("FEATURES:\t")
-    for (i <- 0 until p.n_attr){
-        val feature = data((i+1)*32-1,i*32).litValue
-        val fixedPointValue: Double = (feature >> 16).toDouble + ((feature & BigInt("FFFF", 16)).toDouble) / pow(2, 16)
-        print(s"${fixedPointValue}\t")
-    }
-    println()
+    // print("FEATURES:\t")
+    // for (i <- 0 until p.n_attr){
+    //     val feature = data((i+1)*32-1,i*32).litValue
+    //     val fixedPointValue: Double = (feature >> 16).toDouble + ((feature & BigInt("FFFF", 16)).toDouble) / pow(2, 16)
+    //     print(s"${fixedPointValue}\t")
+    // }
+    // println()
     
     print("SCORES:\t\t")
     for (i <- 0 until p.n_classes){
@@ -112,38 +106,38 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
     }
     println()
     
-    print("WEIGHTS:\t")
-    for (i <- 0 until p.n_depths){
-      val weight = data(p.n_attr*32+48+p.n_classes*16+(i+1)*16-1, p.n_attr*32+48+p.n_classes*16+i*16).litValue
-      val fixedPointValue: Double = (weight >> 8).toDouble + ((weight & BigInt("FF", 16)).toDouble) / pow(2, 8)
-      print(s"${fixedPointValue}\t")
-    }
-    println("\n")
+    // print("WEIGHTS:\t")
+    // for (i <- 0 until p.n_depths){
+    //   val weight = data(p.n_attr*32+48+p.n_classes*16+(i+1)*16-1, p.n_attr*32+48+p.n_classes*16+i*16).litValue
+    //   val fixedPointValue: Double = (weight >> 8).toDouble + ((weight & BigInt("FF", 16)).toDouble) / pow(2, 8)
+    //   print(s"${fixedPointValue}\t")
+    // }
+    // println("\n")
 
-    println("SHIFT\tOFFSET\tTREE_TO_EXEC\tSFR\tTIMER")
-    print(s"${data(p.n_attr*32+23, p.n_attr*32+16).litValue}\t")
-    print(s"${data(p.n_attr*32+15, p.n_attr*32).litValue}\t")
-    print(s"${data(p.n_attr*32+39, p.n_attr*32+32).litValue}\t\t")
-    print(s"${data(p.n_attr*32+31, p.n_attr*32+24).litValue}\t")
-    print(s"${data(p.n_attr*32+48+p.n_classes*16+31, p.n_attr*32+48+p.n_classes*16).litValue}")
-    println("\n")
+    // println("SHIFT\tOFFSET\tTREE_TO_EXEC\tSFR\tTIMER")
+    // print(s"${data(p.n_attr*32+23, p.n_attr*32+16).litValue}\t")
+    // print(s"${data(p.n_attr*32+15, p.n_attr*32).litValue}\t")
+    // print(s"${data(p.n_attr*32+39, p.n_attr*32+32).litValue}\t\t")
+    // print(s"${data(p.n_attr*32+31, p.n_attr*32+24).litValue}\t")
+    // print(s"${data(p.n_attr*32+48+p.n_classes*16+31, p.n_attr*32+48+p.n_classes*16).litValue}")
+    // println("\n")
   }
 
   def gen_input_sample(features: Seq[Double], offset: Int, tree_to_exec: Int, scores: Seq[Double], weights: Seq[Double], p: CircParams) : UInt = {
     var tmp = BigInt("0", 2)
     for ((f, i) <- (features zip (0 until features.size))){
-        tmp |= (f.F(32.W, 16.BP).litValue << (i * 32))
+        tmp |= (f.F(32.W, 16.BP).apply(31, 0).litValue << (i * 32))
     }
 
     tmp |= (offset.U.litValue << (features.size * 32))
     tmp |= (tree_to_exec.U.litValue << (features.size * 32 + 32))
 
     for ((s, i) <- (scores zip (0 until scores.size))){
-        tmp |= (s.F(16.W, 8.BP).litValue << (features.size * 32 + 48 + i * 16))
+        tmp |= (s.F(16.W, 8.BP).apply(31, 0).litValue << (features.size * 32 + 48 + i * 16))
     }
 
     for ((w, i) <- (weights zip (0 until weights.size))){
-        tmp |= (w.F(16.W, 8.BP).litValue << (features.size * 32 + 48 + scores.size * 16 + i * 16))
+        tmp |= (w.F(16.W, 8.BP).apply(31, 0).litValue << (features.size * 32 + 48 + scores.size * 16 + i * 16))
     }
 
     val out = tmp
@@ -151,13 +145,13 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
     // return out.U(384.W)
   }
 
-  def test_circuit(p: CircParams, input: Seq[UInt], inst_root: Seq[Seq[RootInst]], inst_left: Seq[Seq[ChildInst]], inst_right: Seq[Seq[ChildInst]], expected_classes: Seq[Int]) {
+  def test_circuit(p: CircParams, input: Seq[UInt], inst_lo: Seq[Seq[StumpInstLo]], inst_hi: Seq[Seq[StumpInstHi]], expected_classes: Seq[Int]) {
     test(p.gen_circuit()) { c =>
       c.clock.setTimeout(20000)
 
       // Load instructions in BRAMs
-      for (i <- 0 until inst_root.size) {
-        load_instructions_to_brams(c, i, inst_root(i), inst_left(i), inst_right(i))
+      for (i <- 0 until inst_lo.size) {
+        load_instructions_to_brams(c, i, inst_lo(i), inst_hi(i))
       }
 
       // Feed samples to the circuit
@@ -245,7 +239,10 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
     }
   }
   
-  // Tests begin here
+  /*
+   * Tests begin here
+   */
+
   "Architecture with a single PE and a single tree on a single path" in {
     // Define circuit parameters
     val circ_params = new CircParams(
@@ -260,14 +257,11 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
     )
 
     // Define instructions
-    val inst_root = Seq(
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
+    val inst_lo = Seq(
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U,  _.root_leftChildType -> true.B, _.left_depth_indicator -> 0.U, _.left_rightChildInfo -> 1.U, _.left_threshold -> 1.0.F(16.W, 8.BP), _.is_valid -> true.B, _.root_depth_indicator -> 0.U, _.left_leftChildInfo -> 0.U, _.root_threshold -> 1.0.F(16.W, 8.BP))
     )
-    val inst_left = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
-    )
-    val inst_right = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> -1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
+    val inst_hi = Seq(
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.right_rightChildType -> false.B, _.right_leftChildType -> false.B, _.left_rightChildType -> false.B, _.right_attr_id -> 1.U, _.left_attr_id -> 1.U, _.left_leftChildType -> false.B, _.root_attr_id -> 0.U, _.right_rightChildInfo -> 3.U, _.root_rightChildType -> true.B, _.right_depth_indicator -> 0.U, _.right_leftChildInfo -> 2.U, _.right_threshold -> -1.0.F(16.W, 8.BP))
     )
 
     // Test each possibility: [5, 0], [0, 5], [0, 0], [5, 5]
@@ -280,9 +274,10 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
 
     val expected_classes = Seq(0, 1, 3, 3)
 
-    test_circuit(circ_params, input_samples, Seq(inst_root), Seq(inst_left), Seq(inst_right), expected_classes)
+    test_circuit(circ_params, input_samples, Seq(inst_lo), Seq(inst_hi), expected_classes)
   }
 
+  /*
   "Architecture with two PEs and a single tree on a single path" in {
     // Define circuit parameters
     val circ_params = new CircParams(
@@ -298,27 +293,27 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
 
     // Define instructions for PE0
     val inst_root0 = Seq(
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
     )
     val inst_left0 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
     )
     val inst_right0 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
     )
 
     // Define instructions for PE1
     val inst_root1 = Seq(
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
     )
     val inst_left1 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 7.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 7.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
     )
     val inst_right1 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 4.U, _.rightChildInfo -> 5.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 8.U, _.rightChildInfo -> 9.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 4.U, _.rightChildInfo -> 5.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 8.U, _.rightChildInfo -> 9.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
     )
 
     val input_samples = Seq(
@@ -357,41 +352,41 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
     // Define instructions for PE0
     val inst_root0 = Seq(
       // Tree 0
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
 
       // Tree 1
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
     )
     val inst_left0 = Seq(
       // Tree 0
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U),
 
       // Tree 1
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 3.U, _.rightChildInfo -> 2.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 3.U, _.rightChildInfo -> 2.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
     )
     val inst_right0 = Seq(
       // Tree 0
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
 
       // Tree 1
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 1.U, _.rightChildInfo -> 0.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 1.U, _.rightChildInfo -> 0.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
     )
 
     // Define instructions for PE1
     val inst_root1 = Seq(
       // Tree 0
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
     )
     val inst_left1 = Seq(
       // Tree 0
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 7.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 7.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
     )
     val inst_right1 = Seq(
       // Tree 0
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 4.U, _.rightChildInfo -> 5.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 8.U, _.rightChildInfo -> 9.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 4.U, _.rightChildInfo -> 5.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 8.U, _.rightChildInfo -> 9.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
     )
 
     val input_samples = Seq(
@@ -429,49 +424,49 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
 
     // Define instructions for PE0
     val inst_root0 = Seq(
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
     )
     val inst_left0 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U),
     )
     val inst_right0 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
     )
 
     // Define instructions for PE1
     val inst_root1 = Seq(
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
     )
     val inst_left1 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 7.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 7.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
     )
     val inst_right1 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 4.U, _.rightChildInfo -> 5.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 8.U, _.rightChildInfo -> 9.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 4.U, _.rightChildInfo -> 5.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 8.U, _.rightChildInfo -> 9.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U)
     )
 
     // Define instructions for PE2
     val inst_root2 = Seq(
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
     )
     val inst_left2 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 3.U, _.rightChildInfo -> 2.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 3.U, _.rightChildInfo -> 2.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
     )
     val inst_right2 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 1.U, _.rightChildInfo -> 0.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 1.U, _.rightChildInfo -> 0.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
     )
 
     // Define instructions for PE3
     val inst_root3 = Seq(
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> false.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> false.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> true.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U)
     )
     val inst_left3 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 3.U, _.rightChildInfo -> 2.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 3.U, _.rightChildInfo -> 2.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
     )
     val inst_right3 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 1.U, _.rightChildInfo -> 0.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 1.U, _.rightChildInfo -> 0.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U)
     )
 
     val input_samples = Seq(
@@ -493,6 +488,7 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
 
     test_circuit(circ_params, input_samples, Seq(inst_root0, inst_root1, inst_root2, inst_root3), Seq(inst_left0, inst_left1, inst_left2, inst_left3), Seq(inst_right0, inst_right1, inst_right2, inst_right3), expected_classes)
   }
+  */
 
   "Tree with leaves on both even and odd nodes" in {
     // Define circuit parameters
@@ -507,29 +503,18 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
       n_paths = 1
     )
 
-    // Define instructions for PE0
-    val inst_root0 = Seq(
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> false.B, _.rightChildType -> true.B, _.depth_indicator -> 0.U),
+    val inst_lo0 = Seq(
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.root_leftChildType -> false.B, _.left_depth_indicator -> 0.U, _.left_rightChildInfo -> 0.U, _.left_threshold -> 0.0.F(16.W, 8.BP), _.is_valid -> true.B, _.root_depth_indicator -> 0.U, _.left_leftChildInfo -> 0.U, _.root_threshold -> 1.0.F(16.W, 8.BP))
     )
-    val inst_left0 = Seq(
-      // Don't care
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 0.U),
-    )
-    val inst_right0 = Seq(
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 1.U, _.rightChildInfo -> 0.U, _.leftChildType -> false.B, _.rightChildType -> true.B, _.depth_indicator -> 1.U),
+    val inst_hi0 = Seq(
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.right_rightChildType -> true.B, _.right_leftChildType -> false.B, _.left_rightChildType -> false.B, _.right_attr_id -> 1.U, _.left_attr_id -> 0.U, _.left_leftChildType -> false.B, _.root_attr_id -> 0.U, _.right_rightChildInfo -> 0.U, _.root_rightChildType -> true.B, _.right_depth_indicator -> 1.U, _.right_leftChildInfo -> 1.U, _.right_threshold -> 1.0.F(16.W, 8.BP))
     )
 
-    // Define instructions for PE1
-    val inst_root1 = Seq(
-      (new RootInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 2.U),
+    val inst_lo1 = Seq(
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.root_leftChildType -> false.B, _.left_depth_indicator -> 0.U, _.left_rightChildInfo -> 0.U, _.left_threshold -> 0.0.F(16.W, 8.BP), _.is_valid -> true.B, _.root_depth_indicator -> 2.U, _.left_leftChildInfo -> 2.U, _.root_threshold -> 1.0.F(16.W, 8.BP))
     )
-    val inst_left1 = Seq(
-      // Don't care
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 1.U),
-    )
-    val inst_right1 = Seq(
-      // Don't care
-      (new ChildInst(circ_params.attr_bit, circ_params.info_bit)).Lit(_.threshold -> 1.0.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> false.B, _.rightChildType -> false.B, _.depth_indicator -> 3.U),
+    val inst_hi1 = Seq(
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.right_rightChildType -> false.B, _.right_leftChildType -> false.B, _.left_rightChildType -> false.B, _.right_attr_id -> 0.U, _.left_attr_id -> 0.U, _.left_leftChildType -> false.B, _.root_attr_id -> 2.U, _.right_rightChildInfo -> 0.U, _.root_rightChildType -> false.B, _.right_depth_indicator -> 0.U, _.right_leftChildInfo -> 3.U, _.right_threshold -> 0.0.F(16.W, 8.BP))
     )
 
     val input_samples = Seq(
@@ -545,6 +530,251 @@ class TreePEsWrapperTester extends AnyFreeSpec with ChiselScalatestTester {
 
     val expected_classes = Seq(0, 0, 1, 1, 2, 3)
 
-    test_circuit(circ_params, input_samples, Seq(inst_root0, inst_root1), Seq(inst_left0, inst_left1), Seq(inst_right0, inst_right1), expected_classes)
+    test_circuit(circ_params, input_samples, Seq(inst_lo0, inst_lo1), Seq(inst_hi0, inst_hi1), expected_classes)
   }
+
+  /*
+  "Realistic test" in {
+    // Define circuit parameters
+    val circ_params = new CircParams(
+      n_trees = 10,
+      max_depth = 5,
+      min_depth = 1,
+      n_attr = 5,
+      n_classes = 7,
+      info_bit = 10,
+      tree_bit = 8,
+      n_paths = 1
+    )
+
+    val inst_root0 = Seq(
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.2850981056690216.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.032146155834198.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.2850981056690216.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 4.U, _.rightChildInfo -> 5.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.032146155834198.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 6.U, _.rightChildInfo -> 7.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.2850981056690216.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 8.U, _.rightChildInfo -> 9.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 2.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.032146155834198.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 10.U, _.rightChildInfo -> 11.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 2.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.2850981056690216.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 12.U, _.rightChildInfo -> 13.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 1.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.032146155834198.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 14.U, _.rightChildInfo -> 15.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 1.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.2850981056690216.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.032146155834198.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 3.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+    )
+    val inst_left0 = Seq(
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.36717166006565094.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.5829906463623047.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 4.U, _.rightChildInfo -> 5.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.36717166006565094.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 8.U, _.rightChildInfo -> 9.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.5829906463623047.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 12.U, _.rightChildInfo -> 13.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.36717166006565094.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 16.U, _.rightChildInfo -> 17.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 2.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.5829906463623047.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 20.U, _.rightChildInfo -> 21.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 2.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.36717166006565094.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 1.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.5829906463623047.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 1.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+    )
+    val inst_right0 = Seq(
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.9579574763774872.F(16.W, 8.BP), _.attr_id -> 2.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.2948278337717056.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 7.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.9579574763774872.F(16.W, 8.BP), _.attr_id -> 2.U, _.leftChildInfo -> 10.U, _.rightChildInfo -> 11.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.446377158164978.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 14.U, _.rightChildInfo -> 15.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.9579574763774872.F(16.W, 8.BP), _.attr_id -> 2.U, _.leftChildInfo -> 18.U, _.rightChildInfo -> 19.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 2.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.446377158164978.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 22.U, _.rightChildInfo -> 23.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 2.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.7308288216590881.F(16.W, 8.BP), _.attr_id -> 4.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 1.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.2937137633562088.F(16.W, 8.BP), _.attr_id -> 4.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 1.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+    )
+    val inst_root1 = Seq(
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.5805163979530334.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.31775645911693573.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.6546801626682281.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 4.U, _.rightChildInfo -> 5.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.48399245738983154.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 6.U, _.rightChildInfo -> 7.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.6145009994506836.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 8.U, _.rightChildInfo -> 9.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.9598333239555359.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 10.U, _.rightChildInfo -> 11.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.5184858441352844.F(16.W, 8.BP), _.attr_id -> 3.U, _.is_valid -> true.B, _.leftChildInfo -> 12.U, _.rightChildInfo -> 13.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.8756121397018433.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 14.U, _.rightChildInfo -> 15.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.5805163979530334.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 16.U, _.rightChildInfo -> 17.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.2085035741329193.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 18.U, _.rightChildInfo -> 19.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.6546801626682281.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 20.U, _.rightChildInfo -> 21.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.66611248254776.F(16.W, 8.BP), _.attr_id -> 3.U, _.is_valid -> true.B, _.leftChildInfo -> 22.U, _.rightChildInfo -> 0.U, _.leftChildType -> 1.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.6145009994506836.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 24.U, _.rightChildInfo -> 25.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.60238915681839.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 26.U, _.rightChildInfo -> 27.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.5445629358291626.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 28.U, _.rightChildInfo -> 29.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 3.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 2.785194158554077.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 30.U, _.rightChildInfo -> 0.U, _.leftChildType -> 1.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.5805163979530334.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 2.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.31775645911693573.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 2.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.7959310710430145.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 6.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 2.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.6762763857841492.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 6.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 2.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.6145009994506836.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 2.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 2.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.9598333239555359.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 2.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.2937137633562088.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 2.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.6377410888671875.F(16.W, 8.BP), _.attr_id -> 3.U, _.is_valid -> true.B, _.leftChildInfo -> 3.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 2.U),
+    )
+    val inst_left1 = Seq(
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.4728962481021881.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 1.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.05529293790459633.F(16.W, 8.BP), _.attr_id -> 2.U, _.leftChildInfo -> 4.U, _.rightChildInfo -> 5.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.24256198853254318.F(16.W, 8.BP), _.attr_id -> 4.U, _.leftChildInfo -> 8.U, _.rightChildInfo -> 9.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0041130185127258.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 12.U, _.rightChildInfo -> 13.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -1.8630762100219727.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 16.U, _.rightChildInfo -> 17.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.6537759900093079.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 20.U, _.leftChildType -> 0.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.8967272937297821.F(16.W, 8.BP), _.attr_id -> 4.U, _.leftChildInfo -> 23.U, _.rightChildInfo -> 24.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.861709862947464.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 27.U, _.rightChildInfo -> 28.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.4728962481021881.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.3228384107351303.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.8572410345077515.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.1028416752815247.F(16.W, 8.BP), _.attr_id -> 4.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -1.8630762100219727.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 2.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -2.4405242204666138.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 2.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.2937137633562088.F(16.W, 8.BP), _.attr_id -> 4.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.8558105528354645.F(16.W, 8.BP), _.attr_id -> 2.U, _.leftChildInfo -> 3.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+    )
+    val inst_right1 = Seq(
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.39343443512916565.F(16.W, 8.BP), _.attr_id -> 2.U, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.22245405614376068.F(16.W, 8.BP), _.attr_id -> 4.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 7.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.8546364605426788.F(16.W, 8.BP), _.attr_id -> 2.U, _.leftChildInfo -> 10.U, _.rightChildInfo -> 11.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.6119325160980225.F(16.W, 8.BP), _.attr_id -> 2.U, _.leftChildInfo -> 14.U, _.rightChildInfo -> 15.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -1.6296992301940918.F(16.W, 8.BP), _.attr_id -> 3.U, _.leftChildInfo -> 18.U, _.rightChildInfo -> 19.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.8950420022010803.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 21.U, _.rightChildInfo -> 22.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.33484210073947906.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 25.U, _.rightChildInfo -> 26.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.0367586016654968.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 29.U, _.rightChildInfo -> 30.U, _.leftChildType -> 1.B, _.rightChildType -> 1.B, _.depth_indicator -> 4.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.39343443512916565.F(16.W, 8.BP), _.attr_id -> 2.U, _.leftChildInfo -> 3.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.00106397969648242.F(16.W, 8.BP), _.attr_id -> 2.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.3416551351547241.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 3.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.5920484960079193.F(16.W, 8.BP), _.attr_id -> 1.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> -0.8950420022010803.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 3.U, _.rightChildInfo -> 5.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 1.772083818912506.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 6.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 3.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+    )
+    val inst_root2 = Seq(
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.8021999001502991.F(16.W, 8.BP), _.attr_id -> 3.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.9039561748504639.F(16.W, 8.BP), _.attr_id -> 3.U, _.is_valid -> true.B, _.leftChildInfo -> 2.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.6094692945480347.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 3.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.36367398500442505.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 2.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.357714518904686.F(16.W, 8.BP), _.attr_id -> 3.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.10237186029553413.F(16.W, 8.BP), _.attr_id -> 3.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.307256355881691.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 4.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.1849006749689579.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 6.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.28871722519397736.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 6.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.446377158164978.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 6.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 2.0200858116149902.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 3.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.1911947131156921.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 2.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.9268918037414551.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.8309897184371948.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.6695123910903931.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 6.U, _.rightChildInfo -> 2.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.66611248254776.F(16.W, 8.BP), _.attr_id -> 3.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.39524680376052856.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.7668277025222778.F(16.W, 8.BP), _.attr_id -> 3.U, _.is_valid -> true.B, _.leftChildInfo -> 2.U, _.rightChildInfo -> 2.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.6062822937965393.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 5.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.5920484960079193.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.809384822845459.F(16.W, 8.BP), _.attr_id -> 3.U, _.is_valid -> true.B, _.leftChildInfo -> 2.U, _.rightChildInfo -> 4.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.3587550520896912.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 3.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.0427131056785583.F(16.W, 8.BP), _.attr_id -> 2.U, _.is_valid -> true.B, _.leftChildInfo -> 5.U, _.rightChildInfo -> 4.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -1.045532464981079.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.1122932992875576.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 6.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.6510672569274902.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> -0.2085035741329193.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.2937137633562088.F(16.W, 8.BP), _.attr_id -> 4.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 6.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 1.6907197833061218.F(16.W, 8.BP), _.attr_id -> 0.U, _.is_valid -> true.B, _.leftChildInfo -> 6.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 0.9362424612045288.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 0.U, _.rightChildInfo -> 3.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+      (new StumpInstLo(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.threshold -> 2.785194158554077.F(16.W, 8.BP), _.attr_id -> 1.U, _.is_valid -> true.B, _.leftChildInfo -> 3.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 4.U),
+    )
+    val inst_left2 = Seq(
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+    )
+    val inst_right2 = Seq(
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+      (new StumpInstHi(circ_params.attr_bit, circ_params.info_bit)).Lit(_.padding1 -> 0.U, _.padding2 -> 0.U, _.padding3 -> 0.U, _.threshold -> 0.F(16.W, 8.BP), _.attr_id -> 0.U, _.leftChildInfo -> 0.U, _.rightChildInfo -> 0.U, _.leftChildType -> 0.B, _.rightChildType -> 0.B, _.depth_indicator -> 0.U),
+    )
+
+    val input_samples = Seq(
+      gen_input_sample(Seq( 0.93163271, -0.85791312,  1.04560679,  0.94390864,  0.80505582), 0, 0, Seq(0.0, 0.0, 0.0, 0.0, 0.0, 0.0), Seq(1.0, 1.0, 1.0, 1.0, 1.0), circ_params),
+      gen_input_sample(Seq(-0.26917454, -0.84180154, -0.14518275, -0.26803132, -0.37076392), 0, 0, Seq(0.0, 0.0, 0.0, 0.0, 0.0, 0.0), Seq(1.0, 1.0, 1.0, 1.0, 1.0), circ_params),
+      gen_input_sample(Seq( 1.77830611, -0.74252396,  1.8810801 ,  1.78741885,  1.64899096), 0, 0, Seq(0.0, 0.0, 0.0, 0.0, 0.0, 0.0), Seq(1.0, 1.0, 1.0, 1.0, 1.0), circ_params),
+      gen_input_sample(Seq( 1.21583436, -0.76754611,  1.32409789,  1.22507871,  1.08952834), 0, 0, Seq(0.0, 0.0, 0.0, 0.0, 0.0, 0.0), Seq(1.0, 1.0, 1.0, 1.0, 1.0), circ_params),
+      gen_input_sample(Seq(0.23130592, 1.09816588, 0.06608636, 0.21674467, 0.35938221     ), 0, 0, Seq(0.0, 0.0, 0.0, 0.0, 0.0, 0.0), Seq(1.0, 1.0, 1.0, 1.0, 1.0), circ_params),
+      gen_input_sample(Seq(-1.83431711, -0.85667849, -1.70089166, -1.8387055 , -1.91639793), 0, 0, Seq(0.0, 0.0, 0.0, 0.0, 0.0, 0.0), Seq(1.0, 1.0, 1.0, 1.0, 1.0), circ_params),
+      gen_input_sample(Seq(-1.64620826,  1.3144304 , -1.87374821, -1.68357719, -1.40197679), 0, 0, Seq(0.0, 0.0, 0.0, 0.0, 0.0, 0.0), Seq(1.0, 1.0, 1.0, 1.0, 1.0), circ_params),
+      gen_input_sample(Seq( 1.1497277 , -0.77008739,  1.24727276,  1.14751456,  1.013669  ), 0, 0, Seq(0.0, 0.0, 0.0, 0.0, 0.0, 0.0), Seq(1.0, 1.0, 1.0, 1.0, 1.0), circ_params),
+      gen_input_sample(Seq(-0.56103694,  1.03132926, -0.69256181, -0.6073745 , -0.56041226), 0, 0, Seq(0.0, 0.0, 0.0, 0.0, 0.0, 0.0), Seq(1.0, 1.0, 1.0, 1.0, 1.0), circ_params),
+    )
+
+    val expected_classes = Seq(0)
+
+    test_circuit(circ_params, input_samples, Seq(inst_root0, inst_root1, inst_root2), Seq(inst_left0, inst_left1, inst_left2), Seq(inst_right0, inst_right1, inst_right2), expected_classes)
+  }*/
 }

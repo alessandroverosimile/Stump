@@ -1,0 +1,1 @@
+exec updatemem -meminfo ./Deploys/DeployParametricDepth5Trees10Frq166Paths4Attr5/memory_map.mmi -bit ./Deploys/DeployParametricDepth5Trees10Frq166Paths4Attr5/design_2_wrapper.bit -data ./extracted.mem

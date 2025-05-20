@@ -43,7 +43,7 @@ class TreePEsWrapper(max_depth: Int, n_attr: Int, n_classes: Int, n_depths: Int,
 
     // Instantiate 3 BRAM outward interfaces for each PE (the interface for Vivado to load the instructions)
     val width = if (synthesis) 32 else 64 
-    val brams_io = Seq.fill(n_pes * 3)(IO(new BRAMLikeVivadoIO(width,13,synthesis)))
+    val brams_io = Seq.fill(n_pes * 2)(IO(new BRAMLikeVivadoIO(width,13,synthesis)))
 
     // Create converterts
     val forward_converter = Module(new ForwardConverter(n_attr,n_classes,n_depths,info_bit,tree_bit,best_width))
@@ -78,7 +78,7 @@ class TreePEsWrapper(max_depth: Int, n_attr: Int, n_classes: Int, n_depths: Int,
             // Instantiate PEs of the path. If the j^th PE is multiple of max_depth, it is considered a root PE
             val pes = Seq.tabulate(num_pes)(j => Module(new TreePEwithBRAM(new ElemId(2, i, j, 0), n_attr, n_classes, n_depths, info_bit, tree_bit, attr_bit, j%max_depth == 0, structure_list(i)(1))))
             // Instantiate BRAM inward interfaces (viewed from the PE)
-            val brams = Seq.tabulate(num_pes * 3)(j => Module(new BRAMBlackBoxAsymm(32, 64, 13))) 
+            val brams = Seq.tabulate(num_pes * 2)(j => Module(new BRAMBlackBoxAsymm(32, 64, 13))) 
 
             // Instantiate first and last interconnect and incrementer (the modules "around" the path)
             val first_interconnect = Module(new FirstInterconnectPE(new ElemId(2, i, 1, 0), n_attr, n_classes, n_depths, info_bit, tree_bit))
@@ -87,35 +87,28 @@ class TreePEsWrapper(max_depth: Int, n_attr: Int, n_classes: Int, n_depths: Int,
 
             for (j <- 0 until num_pes) {
                 // Link BRAMs to PEs
-                brams(j * 3 + 0).io.b_en   := pes(j).pe_io.mem_root.enable_1
-                brams(j * 3 + 0).io.b_wr   := pes(j).pe_io.mem_root.write_1
-                brams(j * 3 + 0).io.b_addr := pes(j).pe_io.mem_root.addr_1
-                brams(j * 3 + 0).io.b_din  := pes(j).pe_io.mem_root.dataIn_1
-                pes(j).pe_io.mem_root.dataOut_1 := brams(j * 3 + 0).io.b_dout
-                pes(j).pe_io.mem_root.dataOut_2 := DontCare                
+                brams(j * 2 + 0).io.b_en   := pes(j).pe_io.mem_lo.enable_1
+                brams(j * 2 + 0).io.b_wr   := pes(j).pe_io.mem_lo.write_1
+                brams(j * 2 + 0).io.b_addr := pes(j).pe_io.mem_lo.addr_1
+                brams(j * 2 + 0).io.b_din  := pes(j).pe_io.mem_lo.dataIn_1
+                pes(j).pe_io.mem_lo.dataOut_1 := brams(j * 2 + 0).io.b_dout
+                pes(j).pe_io.mem_lo.dataOut_2 := DontCare                
 
-                brams(j * 3 + 1).io.b_en   := pes(j).pe_io.mem_left.enable_1
-                brams(j * 3 + 1).io.b_wr   := pes(j).pe_io.mem_left.write_1
-                brams(j * 3 + 1).io.b_addr := pes(j).pe_io.mem_left.addr_1
-                brams(j * 3 + 1).io.b_din  := pes(j).pe_io.mem_left.dataIn_1
-                pes(j).pe_io.mem_left.dataOut_1 := brams(j * 3 + 1).io.b_dout
-                pes(j).pe_io.mem_left.dataOut_2 := DontCare                
-
-                brams(j * 3 + 2).io.b_en   := pes(j).pe_io.mem_right.enable_1
-                brams(j * 3 + 2).io.b_wr   := pes(j).pe_io.mem_right.write_1
-                brams(j * 3 + 2).io.b_addr := pes(j).pe_io.mem_right.addr_1
-                brams(j * 3 + 2).io.b_din  := pes(j).pe_io.mem_right.dataIn_1
-                pes(j).pe_io.mem_right.dataOut_1 := brams(j * 3 + 2).io.b_dout
-                pes(j).pe_io.mem_right.dataOut_2 := DontCare                
+                brams(j * 2 + 1).io.b_en   := pes(j).pe_io.mem_hi.enable_1
+                brams(j * 2 + 1).io.b_wr   := pes(j).pe_io.mem_hi.write_1
+                brams(j * 2 + 1).io.b_addr := pes(j).pe_io.mem_hi.addr_1
+                brams(j * 2 + 1).io.b_din  := pes(j).pe_io.mem_hi.dataIn_1
+                pes(j).pe_io.mem_hi.dataOut_1 := brams(j * 2 + 1).io.b_dout
+                pes(j).pe_io.mem_hi.dataOut_2 := DontCare                
 
                 // Link BRAMs to BRAM IO
-                for (k <- 0  until 3) {
-                    brams(j * 3 + k).io.a_en := brams_io(total_pes * 3 + k).bram_en_a
-                    brams(j * 3 + k).io.a_wr := brams_io(total_pes * 3 + k).bram_we_a(0)
-                    brams(j * 3 + k).io.a_addr := brams_io(total_pes * 3 + k).bram_addr_a
-                    brams(j * 3 + k).io.a_din := brams_io(total_pes * 3 + k).bram_wrdata_a
-                    brams_io(total_pes * 3 + k).bram_rddata_a := brams(j * 3 + k).io.a_dout
-                    brams(j * 3 + k).io.clk := brams_io(total_pes * 3 + k).bram_clk_a
+                for (k <- 0  until 2) {
+                    brams(j * 2 + k).io.a_en := brams_io(total_pes * 2 + k).bram_en_a
+                    brams(j * 2 + k).io.a_wr := brams_io(total_pes * 2 + k).bram_we_a(0)
+                    brams(j * 2 + k).io.a_addr := brams_io(total_pes * 2 + k).bram_addr_a
+                    brams(j * 2 + k).io.a_din := brams_io(total_pes * 2 + k).bram_wrdata_a
+                    brams_io(total_pes * 2 + k).bram_rddata_a := brams(j * 2 + k).io.a_dout
+                    brams(j * 2 + k).io.clk := brams_io(total_pes * 2 + k).bram_clk_a
                 }
 
                 total_pes += 1
@@ -145,26 +138,23 @@ class TreePEsWrapper(max_depth: Int, n_attr: Int, n_classes: Int, n_depths: Int,
         for(i <- 0 until structure_list.length){
             val num_pes = math.ceil(structure_list(i)(0).toFloat / 2).toInt
             val pes = Seq.tabulate(num_pes)(j => Module(new TreePEwithBRAM(new ElemId(2, i, j, 0),  n_attr, n_classes, n_depths, info_bit, tree_bit, attr_bit, j%max_depth==0, structure_list(i)(1))))
-            val brams = Seq.tabulate(num_pes * 3)(j => Module(new BRAMLikeMem1(new ElemId(2,i,j,0),64,13)))
+            val brams = Seq.tabulate(num_pes * 2)(j => Module(new BRAMLikeMem1(new ElemId(2,i,j,0),64,13)))
             val first_interconnect = Module(new FirstInterconnectPE(new ElemId(2, i, 1, 0), n_attr, n_classes, n_depths, info_bit, tree_bit))
             val last_interconnect = Module(new LastInterconnectPE(new ElemId(2, i, num_pes + 2, 0), n_attr, n_classes, n_depths, info_bit, tree_bit))
             val increment = Module(new IncrementTreePE(new ElemId(2, i, num_pes + 3, 0), n_attr, n_classes, n_depths, info_bit, tree_bit))
 
             // Link BRAMs to PEs and BRAM IO
             Seq.tabulate(num_pes)( j => {
-                brams(j * 3 + 0).connect(pes(j).pe_io.mem_root, 0, 0)
-                brams(j * 3 + 1).connect(pes(j).pe_io.mem_left, 0, 0)
-                brams(j * 3 + 2).connect(pes(j).pe_io.mem_right, 0, 0)
+                brams(j * 2 + 0).connect(pes(j).pe_io.mem_lo, 0, 0)
+                brams(j * 2 + 1).connect(pes(j).pe_io.mem_hi, 0, 0)
             })
             Seq.tabulate(num_pes)( j => {
-                brams(j * 3 + 0).connect(brams_io(total_pes * 3 + j * 3 + 0), 1)
-                brams(j * 3 + 1).connect(brams_io(total_pes * 3 + j * 3 + 1), 1)
-                brams(j * 3 + 2).connect(brams_io(total_pes * 3 + j * 3 + 2), 1)
+                brams(j * 2 + 0).connect(brams_io(total_pes * 2 + j * 2 + 0), 1)
+                brams(j * 2 + 1).connect(brams_io(total_pes * 2 + j * 2 + 1), 1)
             })
 
-            pes.map( _.pe_io.mem_root.dataOut_2 := DontCare )
-            pes.map( _.pe_io.mem_left.dataOut_2 := DontCare )
-            pes.map( _.pe_io.mem_right.dataOut_2 := DontCare )
+            pes.map( _.pe_io.mem_lo.dataOut_2 := DontCare )
+            pes.map( _.pe_io.mem_hi.dataOut_2 := DontCare )
 
             // Link together PEs, interconnect, voter and dispatcher
             dispatcher.linkToDest(first_interconnect,first_interconnect.id.x)

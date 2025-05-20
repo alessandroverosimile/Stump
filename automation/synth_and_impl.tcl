@@ -14,14 +14,14 @@ set fp_w [open "./bram_info.txt" "w"]
 puts $fp_w ""
 
 set fp_a [open "./bram_info.txt" "a"]
-for {set i 0} {$i < 9} {incr i} {
+for {set i 0} {$i < 6} {incr i} {
     puts $fp_a [get_property LOC [get_cells design_2_i/TreePEsWrapper_0/inst/brams_${i}/bram_1/mem_reg_bram_0]]
     puts $fp_a [get_property LOC [get_cells design_2_i/TreePEsWrapper_0/inst/brams_${i}/bram_1/mem_reg_bram_1]]
 }
 puts $fp_a ""
 
 for {set j 1} {$j < 4} {incr j} {
-    for {set i 0} {$i < 9} {incr i} {
+    for {set i 0} {$i < 6} {incr i} {
         puts $fp_a [get_property LOC [get_cells design_2_i/TreePEsWrapper_0/inst/brams_${i}_${j}/bram_1/mem_reg_bram_0]]
         puts $fp_a [get_property LOC [get_cells design_2_i/TreePEsWrapper_0/inst/brams_${i}_${j}/bram_1/mem_reg_bram_1]]
     }
