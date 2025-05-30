@@ -62,7 +62,7 @@ class StumpInstLo(attr_bit: Int, info_bit: Int) extends Bundle {     // Lower 64
     val root_leftChildType = Bool()
     val left_depth_indicator = UInt(3.W)
     val left_rightChildInfo = UInt(info_bit.W)
-    val padding2 = UInt(2.W)                        // Padding for... reasons
+    // val padding2 = UInt(2.W)                        // Padding for... reasons
 
     // 47:32
     val left_threshold = FixedPoint(16.W,8.BP)
@@ -71,7 +71,7 @@ class StumpInstLo(attr_bit: Int, info_bit: Int) extends Bundle {     // Lower 64
     val is_valid = Bool()
     val root_depth_indicator = UInt(3.W)
     val left_leftChildInfo = UInt(info_bit.W)
-    val padding1 = UInt(2.W)                        // Padding for... reasons
+    // val padding1 = UInt(2.W)                        // Padding for... reasons
     
     // 15:0
     val root_threshold = FixedPoint(16.W,8.BP)
@@ -84,10 +84,10 @@ class StumpInstHi(attr_bit: Int, info_bit: Int) extends Bundle { // Higher 64 bi
     val left_rightChildType = Bool()
     val right_attr_id = UInt(attr_bit.W)
     val left_attr_id = UInt(attr_bit.W)
-    val padding3 = UInt(2.W)                        // Padding for... reasons
+    // val padding3 = UInt(2.W)                        // Padding for... reasons
 
     // 47:32
-    val padding2 = UInt((5 - attr_bit).W)           // Padding for... reasons
+    // val padding2 = UInt((5 - attr_bit).W)           // Padding for... reasons
     val left_leftChildType = Bool()
     val root_attr_id = UInt(attr_bit.W)
     val right_rightChildInfo = UInt(info_bit.W)
@@ -96,7 +96,7 @@ class StumpInstHi(attr_bit: Int, info_bit: Int) extends Bundle { // Higher 64 bi
     val root_rightChildType = Bool()
     val right_depth_indicator = UInt(3.W)
     val right_leftChildInfo = UInt(info_bit.W)
-    val padding1 = UInt(2.W)                        // Padding for... reasons
+    // val padding1 = UInt(2.W)                        // Padding for... reasons
 
     // 15:0
     val right_threshold = FixedPoint(16.W,8.BP)

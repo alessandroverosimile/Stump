@@ -278,21 +278,15 @@ def main():
         <Processor Endianness="Little" InstPath="zynq_ultra_ps_e_0">
     """
 
-    for i in range(int(len(brams)/2)):
-        placement0 = brams[i * 2].split("_")[1]
-        placement1 = brams[i * 2 + 1].split("_")[1]
+    for i in range(len(brams)):
+        placement = brams[i].split("_")[1]
         begin = i * 2048
         end = begin + 2047
         mmi += f"""
         <AddressSpace Name="stump_bram_{i}" Begin="{begin}" End="{end}" CoreMemory_Width="32">
             <BusBlock>
-                <BitLane MemType="RAMB32" Placement="{placement0}">
+                <BitLane MemType="RAMB32" Placement="{placement}">
                     <DataWidth MSB="31" LSB="0"/>
-                    <AddressRange Begin="0" End="2047"/>
-                    <Parity ON="false" NumBits="0"/>
-                </BitLane>
-                <BitLane MemType="RAMB32" Placement="{placement1}">
-                    <DataWidth MSB="63" LSB="32"/>
                     <AddressRange Begin="0" End="2047"/>
                     <Parity ON="false" NumBits="0"/>
                 </BitLane>

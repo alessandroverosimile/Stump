@@ -78,7 +78,7 @@ class TreePEsWrapper(max_depth: Int, n_attr: Int, n_classes: Int, n_depths: Int,
             // Instantiate PEs of the path. If the j^th PE is multiple of max_depth, it is considered a root PE
             val pes = Seq.tabulate(num_pes)(j => Module(new TreePEwithBRAM(new ElemId(2, i, j, 0), n_attr, n_classes, n_depths, info_bit, tree_bit, attr_bit, j%max_depth == 0, structure_list(i)(1))))
             // Instantiate BRAM inward interfaces (viewed from the PE)
-            val brams = Seq.tabulate(num_pes * 2)(j => Module(new BRAMBlackBoxAsymm(32, 64, 13))) 
+            val brams = Seq.tabulate(num_pes * 2)(j => Module(new BRAMBlackBoxAsymm(32, 64, 12))) 
 
             // Instantiate first and last interconnect and incrementer (the modules "around" the path)
             val first_interconnect = Module(new FirstInterconnectPE(new ElemId(2, i, 1, 0), n_attr, n_classes, n_depths, info_bit, tree_bit))
