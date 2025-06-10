@@ -15,8 +15,11 @@ class TreePEsWrapper(max_depth: Int, n_attr: Int, n_classes: Int, n_depths: Int,
 
     var total_trees = 0     // Total number of tress
     var n_pes = 0           // Total number of PEs to instantiate
+    
+    val set_length = math.ceil(max_depth.toFloat / 2).toInt
     for(i <- 0 until structure_list.length){
-        n_pes = n_pes + math.ceil(structure_list(i)(0).toFloat / 2).toInt            // One PE for each pair of depths
+        // ! This will not work in the uneven case
+        n_pes = n_pes + set_length * structure_list(i)(0) / max_depth // One PE for each pair of depths
         total_trees = total_trees + structure_list(i)(1)
     }
 
@@ -43,7 +46,7 @@ class TreePEsWrapper(max_depth: Int, n_attr: Int, n_classes: Int, n_depths: Int,
 
     // Instantiate 3 BRAM outward interfaces for each PE (the interface for Vivado to load the instructions)
     val width = if (synthesis) 32 else 64 
-    val brams_io = Seq.fill(n_pes * 2)(IO(new BRAMLikeVivadoIO(width,13,synthesis)))
+    val brams_io = Seq.fill(n_pes * 2)(IO(new BRAMLikeVivadoIO(width,12,synthesis)))
 
     // Create converterts
     val forward_converter = Module(new ForwardConverter(n_attr,n_classes,n_depths,info_bit,tree_bit,best_width))
@@ -74,9 +77,9 @@ class TreePEsWrapper(max_depth: Int, n_attr: Int, n_classes: Int, n_depths: Int,
     if (synthesis) {
         var total_pes = 0
         for(i <- 0 until structure_list.length){
-            val num_pes = math.ceil(structure_list(i)(0).toFloat / 2).toInt
+            val num_pes = set_length * structure_list(i)(0) / max_depth
             // Instantiate PEs of the path. If the j^th PE is multiple of max_depth, it is considered a root PE
-            val pes = Seq.tabulate(num_pes)(j => Module(new TreePEwithBRAM(new ElemId(2, i, j, 0), n_attr, n_classes, n_depths, info_bit, tree_bit, attr_bit, j%max_depth == 0, structure_list(i)(1))))
+            val pes = Seq.tabulate(num_pes)(j => Module(new TreePEwithBRAM(new ElemId(2, i, j, 0), n_attr, n_classes, n_depths, info_bit, tree_bit, attr_bit, j % set_length == 0, structure_list(i)(1))))
             // Instantiate BRAM inward interfaces (viewed from the PE)
             val brams = Seq.tabulate(num_pes * 2)(j => Module(new BRAMBlackBoxAsymm(32, 64, 12))) 
 
@@ -136,8 +139,8 @@ class TreePEsWrapper(max_depth: Int, n_attr: Int, n_classes: Int, n_depths: Int,
         // Analogous to the previous branch, except for the BRAM interface type, which is meant for simulation
         var total_pes = 0 
         for(i <- 0 until structure_list.length){
-            val num_pes = math.ceil(structure_list(i)(0).toFloat / 2).toInt
-            val pes = Seq.tabulate(num_pes)(j => Module(new TreePEwithBRAM(new ElemId(2, i, j, 0),  n_attr, n_classes, n_depths, info_bit, tree_bit, attr_bit, j%max_depth==0, structure_list(i)(1))))
+            val num_pes = set_length * structure_list(i)(0) / max_depth
+            val pes = Seq.tabulate(num_pes)(j => Module(new TreePEwithBRAM(new ElemId(2, i, j, 0),  n_attr, n_classes, n_depths, info_bit, tree_bit, attr_bit, j % set_length==0, structure_list(i)(1))))
             val brams = Seq.tabulate(num_pes * 2)(j => Module(new BRAMLikeMem1(new ElemId(2,i,j,0),64,13)))
             val first_interconnect = Module(new FirstInterconnectPE(new ElemId(2, i, 1, 0), n_attr, n_classes, n_depths, info_bit, tree_bit))
             val last_interconnect = Module(new LastInterconnectPE(new ElemId(2, i, num_pes + 2, 0), n_attr, n_classes, n_depths, info_bit, tree_bit))

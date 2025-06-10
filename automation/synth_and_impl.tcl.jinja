@@ -14,16 +14,18 @@ set fp_w [open "./bram_info.txt" "w"]
 puts $fp_w ""
 
 set fp_a [open "./bram_info.txt" "a"]
-for {set i 0} {$i < {{n_brams_per_path}}} {incr i} {
-    puts $fp_a [get_property LOC [get_cells design_2_i/TreePEsWrapper_0/inst/brams_${i}/bram_1/mem_reg_bram_0]]
-}
-puts $fp_a ""
 
-for {set j 1} {$j < {{n_paths}}} {incr j} {
-    for {set i 0} {$i < {{n_brams_per_path}}} {incr i} {
-        puts $fp_a [get_property LOC [get_cells design_2_i/TreePEsWrapper_0/inst/brams_${i}_${j}/bram_1/mem_reg_bram_0]]
-    }
-    puts $fp_a ""
-}
+{{extract_brams_command}}
+# for {set i 0} {$i < {{n_brams_per_path}}} {incr i} {
+#     puts $fp_a [get_property LOC [get_cells design_2_i/TreePEsWrapper_0/inst/brams_${i}/bram_1/mem_reg_bram_0]]
+# }
+# puts $fp_a ""
+# 
+# for {set j 1} {$j < {{n_paths}}} {incr j} {
+#     for {set i 0} {$i < {{n_brams_per_path}}} {incr i} {
+#         puts $fp_a [get_property LOC [get_cells design_2_i/TreePEsWrapper_0/inst/brams_${i}_${j}/bram_1/mem_reg_bram_0]]
+#     }
+#     puts $fp_a ""
+# }
 
 exit
