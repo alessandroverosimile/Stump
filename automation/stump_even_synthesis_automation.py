@@ -19,13 +19,9 @@ width = 384
 early_termination = 0 # Set to 0 to skip early termination, 1 to enable it
 frq = 166
 
-# max_depths  = [5,       6,      7,      8,      9,  10]
-# n_trees     = [2720,    1120,   480,    200,    90, 40]
-# set_of_pes  = [22,      22,     16,     16,     13, 13]
-
-max_depths  = [9]
-n_trees     = [110]
-set_of_pes  = [11]
+max_depths  = [5,       6,      7,      8,      9,  10]
+n_trees     = [2720,    1120,   480,    200,    90, 40]
+set_of_pes  = [22,      22,     16,     16,     13, 13]
 
 # Generate couples of (n_trees, max_depth, n_attr, n_classes, n_paths, width, set_of_pes)
 # to feed to the synthesis script
