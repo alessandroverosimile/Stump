@@ -11,22 +11,25 @@ env = jinja2.Environment(loader=fsloader)
 
 curdir = os.curdir
 
-# Constan values for all Stump configurations
-n_attr = 5
-n_classes = 6
+# Constan values for all configurations
+n_attr = 7
+n_classes = 3
 n_paths = 6
-width = 384
 early_termination = 0 # Set to 0 to skip early termination, 1 to enable it
 frq = 166
 
-max_depths  = [5,       6,      7,      8,      9,  10]
-n_trees     = [2720,    1120,   480,    200,    90, 40]
-set_of_pes  = [22,      22,     16,     16,     13, 13]
+max_depths  = [10]
+n_trees     = [55]
+set_of_pes  = [11]
 
 # Generate couples of (n_trees, max_depth, n_attr, n_classes, n_paths, width, set_of_pes)
 # to feed to the synthesis script
 couples = []
 for i in range(len(max_depths)):
+    n_depths = 5
+    width = 32*n_attr + (n_depths + n_classes)*16+48
+    while width%32 != 0:
+        width += 8
     couples.append((n_trees[i], max_depths[i], n_attr, n_classes, n_paths, width, set_of_pes[i]))
 print("Couples of parameters to synthesize:", couples)
 
@@ -50,7 +53,7 @@ for i,couple in enumerate(couples):
     width = couple[5]
     set_of_pes = couple[6]
 
-    cmd = f"python3 generate_best_equal_apriori_paths_architecture.py {n_trees} {max_depth} {min_depth} {n_attr} {n_classes} {n_paths} {width} {early_termination} {frq} {set_of_pes}"
+    cmd = f"python3 generate_best_equal_apriori_paths_architecture.py --n-trees {n_trees} --max-depth {max_depth} --min-depth {min_depth} --n-attr {n_attr} --n-classes {n_classes} --n-paths {n_paths} --width {width} --frq {frq} --sets-of-pes {set_of_pes}"
 
     success = os.system(cmd)
 

@@ -1,0 +1,110 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2023.1 (lin64) Build 3865809 Sun May  7 15:04:56 MDT 2023
+| Date              : Wed Jun 11 21:03:55 2025
+| Host              : ServerGilles running 64-bit Ubuntu 24.04.2 LTS
+| Command           : report_timing -file ./block_diagram/block_diagram.gen/timing_report.txt
+| Design            : design_2_wrapper
+| Device            : xczu3eg-sbva484
+| Speed File        : -1  PRODUCTION 1.30 05-15-2022
+| Design State      : Routed
+| Temperature Grade : I
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.017ns  (required time - arrival time)
+  Source:                 design_2_i/TreePEsWrapper_0/inst/brams_11_2/bram_1/mem_reg_bram_0/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E2 clocked by clk_pl_0  {rise@0.000ns fall@3.000ns period=6.000ns})
+  Destination:            design_2_i/TreePEsWrapper_0/inst/pes_6_2/pe_/queue/ram_scores_0_reg_0_1_14_15/RAMA_D1/I
+                            (rising edge-triggered cell RAMD32 clocked by clk_pl_0  {rise@0.000ns fall@3.000ns period=6.000ns})
+  Path Group:             clk_pl_0
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            6.000ns  (clk_pl_0 rise@6.000ns - clk_pl_0 rise@0.000ns)
+  Data Path Delay:        5.484ns  (logic 2.338ns (42.637%)  route 3.146ns (57.363%))
+  Logic Levels:           12  (CARRY8=4 LUT4=3 LUT5=1 LUT6=4)
+  Clock Path Skew:        -0.267ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.884ns = ( 7.884 - 6.000 ) 
+    Source Clock Delay      (SCD):    2.253ns
+    Clock Pessimism Removal (CPR):    0.102ns
+  Clock Uncertainty:      0.147ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.285ns
+    Phase Error              (PE):    0.000ns
+  Clock Net Delay (Source):      2.046ns (routing 0.638ns, distribution 1.408ns)
+  Clock Net Delay (Destination): 1.717ns (routing 0.576ns, distribution 1.141ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_pl_0 rise edge)
+                                                      0.000     0.000 r  
+    PS8_X0Y0             PS8                          0.000     0.000 r  design_2_i/zynq_ultra_ps_e_0/inst/PS8_i/PLCLK[0]
+                         net (fo=1, routed)           0.178     0.178    design_2_i/zynq_ultra_ps_e_0/inst/pl_clk_unbuffered[0]
+    BUFG_PS_X0Y58        BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.029     0.207 r  design_2_i/zynq_ultra_ps_e_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+    X0Y1 (CLOCK_ROOT)    net (fo=76810, routed)       2.046     2.253    design_2_i/TreePEsWrapper_0/inst/brams_11_2/bram_1/brams_io_61_bram_clk_a
+    RAMB36_X4Y24         RAMB36E2                                     r  design_2_i/TreePEsWrapper_0/inst/brams_11_2/bram_1/mem_reg_bram_0/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+    RAMB36_X4Y24         RAMB36E2 (Prop_RAMB36E2_RAMB36_CLKBWRCLK_DOUTBDOUT[13])
+                                                      0.957     3.210 r  design_2_i/TreePEsWrapper_0/inst/brams_11_2/bram_1/mem_reg_bram_0/DOUTBDOUT[13]
+                         net (fo=48, routed)          0.389     3.599    design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/right_cmp_carry_i_8__52[9]
+    SLICE_X36Y120        LUT6 (Prop_H6LUT_SLICEL_I2_O)
+                                                      0.064     3.663 r  design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/left_cmp_carry_i_48__52/O
+                         net (fo=1, routed)           0.208     3.871    design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/left_cmp_carry_i_48__52_n_0
+    SLICE_X36Y115        LUT6 (Prop_G6LUT_SLICEL_I5_O)
+                                                      0.178     4.049 r  design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/left_cmp_carry_i_32__52/O
+                         net (fo=2, routed)           0.482     4.531    design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/features_bits_4_reg[8]_2
+    SLICE_X33Y123        LUT4 (Prop_A6LUT_SLICEL_I2_O)
+                                                      0.064     4.595 r  design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/left_cmp_carry_i_16__52/O
+                         net (fo=1, routed)           0.011     4.606    design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/left_cmp_carry_i_16__52_n_0
+    SLICE_X33Y123        CARRY8 (Prop_CARRY8_SLICEL_S[0]_CO[7])
+                                                      0.238     4.844 r  design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/left_cmp_carry/CO[7]
+                         net (fo=1, routed)           0.028     4.872    design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/left_cmp_carry_n_0
+    SLICE_X33Y124        CARRY8 (Prop_CARRY8_SLICEL_CI_CO[3])
+                                                      0.077     4.949 r  design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/left_cmp_carry__0/CO[3]
+                         net (fo=17, routed)          0.226     5.175    design_2_i/TreePEsWrapper_0/inst/brams_10_2/bram_1/ram_features_0_reg_0_1_28_31_i_21__53[0]
+    SLICE_X33Y122        LUT4 (Prop_H6LUT_SLICEL_I1_O)
+                                                      0.116     5.291 r  design_2_i/TreePEsWrapper_0/inst/brams_10_2/bram_1/ram_features_0_reg_0_1_28_31_i_34__28/O
+                         net (fo=1, routed)           0.369     5.660    design_2_i/TreePEsWrapper_0/inst/brams_11_2/bram_1/ram_features_0_reg_0_1_28_31_i_19__53_0
+    SLICE_X28Y122        LUT5 (Prop_B6LUT_SLICEM_I4_O)
+                                                      0.063     5.723 f  design_2_i/TreePEsWrapper_0/inst/brams_11_2/bram_1/ram_features_0_reg_0_1_28_31_i_31__47/O
+                         net (fo=1, routed)           0.108     5.831    design_2_i/TreePEsWrapper_0/inst/brams_11_2/bram_1/ram_features_0_reg_0_1_28_31_i_31__47_n_0
+    SLICE_X28Y122        LUT6 (Prop_D6LUT_SLICEM_I0_O)
+                                                      0.038     5.869 f  design_2_i/TreePEsWrapper_0/inst/brams_11_2/bram_1/ram_features_0_reg_0_1_28_31_i_19__53/O
+                         net (fo=2, routed)           0.354     6.223    design_2_i/TreePEsWrapper_0/inst/brams_11_2/bram_1/ram_features_0_reg_0_1_28_31_i_19__53_n_0
+    SLICE_X33Y120        LUT4 (Prop_E6LUT_SLICEL_I3_O)
+                                                      0.064     6.287 r  design_2_i/TreePEsWrapper_0/inst/brams_11_2/bram_1/io_sample_out_bits_scores_0_carry_i_11__52/O
+                         net (fo=96, routed)          0.268     6.555    design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/io_sample_out_bits_scores_0_carry_0
+    SLICE_X35Y115        LUT6 (Prop_B6LUT_SLICEL_I3_O)
+                                                      0.100     6.655 r  design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/io_sample_out_bits_scores_0_carry_i_7__51/O
+                         net (fo=1, routed)           0.010     6.665    design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/io_sample_out_bits_scores_0_carry_i_7__51_n_0
+    SLICE_X35Y115        CARRY8 (Prop_CARRY8_SLICEL_S[1]_CO[7])
+                                                      0.233     6.898 r  design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/io_sample_out_bits_scores_0_carry/CO[7]
+                         net (fo=1, routed)           0.028     6.926    design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/io_sample_out_bits_scores_0_carry_n_0
+    SLICE_X35Y116        CARRY8 (Prop_CARRY8_SLICEL_CI_O[7])
+                                                      0.146     7.072 r  design_2_i/TreePEsWrapper_0/inst/pes_5_2/pe_/io_sample_out_bits_scores_0_carry__0/O[7]
+                         net (fo=1, routed)           0.665     7.737    design_2_i/TreePEsWrapper_0/inst/pes_6_2/pe_/queue/ram_scores_0_reg_0_1_14_15/DIA1
+    SLICE_X39Y118        RAMD32                                       r  design_2_i/TreePEsWrapper_0/inst/pes_6_2/pe_/queue/ram_scores_0_reg_0_1_14_15/RAMA_D1/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_pl_0 rise edge)
+                                                      6.000     6.000 r  
+    PS8_X0Y0             PS8                          0.000     6.000 r  design_2_i/zynq_ultra_ps_e_0/inst/PS8_i/PLCLK[0]
+                         net (fo=1, routed)           0.140     6.140    design_2_i/zynq_ultra_ps_e_0/inst/pl_clk_unbuffered[0]
+    BUFG_PS_X0Y58        BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.027     6.167 r  design_2_i/zynq_ultra_ps_e_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+    X0Y1 (CLOCK_ROOT)    net (fo=76810, routed)       1.717     7.884    design_2_i/TreePEsWrapper_0/inst/pes_6_2/pe_/queue/ram_scores_0_reg_0_1_14_15/WCLK
+    SLICE_X39Y118        RAMD32                                       r  design_2_i/TreePEsWrapper_0/inst/pes_6_2/pe_/queue/ram_scores_0_reg_0_1_14_15/RAMA_D1/CLK
+                         clock pessimism              0.102     7.986    
+                         clock uncertainty           -0.147     7.839    
+    SLICE_X39Y118        RAMD32 (Setup_A6LUT_SLICEM_CLK_I)
+                                                     -0.085     7.754    design_2_i/TreePEsWrapper_0/inst/pes_6_2/pe_/queue/ram_scores_0_reg_0_1_14_15/RAMA_D1
+  -------------------------------------------------------------------
+                         required time                          7.754    
+                         arrival time                          -7.737    
+  -------------------------------------------------------------------
+                         slack                                  0.017    
+
+
+
+

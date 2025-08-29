@@ -1,1 +1,0 @@
-exec updatemem -debug -force -meminfo ./Deploys/DeployParametricDepth9Trees60Frq166Paths6Attr5Sets11/memory_map.mmi -data ./instructions.mem -bit ./Deploys/DeployParametricDepth9Trees60Frq166Paths6Attr5Sets11/design_2_wrapper.bit -proc zynq_ultra_ps_e_0 -out ./Deploys/DeployParametricDepth9Trees60Frq166Paths6Attr5Sets11/design_2_wrapper_updated.bit > update_mem_debug.txt

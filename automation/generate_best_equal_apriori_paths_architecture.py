@@ -5,6 +5,7 @@ import numpy as np
 import sys
 import shutil
 import math
+import argparse
 sys.path.append("../")
 
 VIVADO_VERSION = 2021.2
@@ -39,18 +40,43 @@ def main():
         sys.exit(-10)
 
     #Random Forests parameters
+    parser=argparse.ArgumentParser()
 
-    n_trees = int(sys.argv[1])
-    max_depth = int(sys.argv[2])
-    min_depth = int(sys.argv[3])
-    n_attr = int(sys.argv[4])
-    n_classes = int(sys.argv[5])
-    n_paths = int(sys.argv[6])
-    width = int(sys.argv[7])
-    early_termination = int(sys.argv[8])
+    parser.add_argument("--n-trees", help="Number of trees")
+    parser.add_argument("--max-depth", help="Maximum depth of a tree")
+    parser.add_argument("--min-depth", help="Minimum depth of a tree")
+    parser.add_argument("--n-attr", help="Number of attributes of a sample")
+    parser.add_argument("--n-classes", help="Number of classes for labeling")
+    parser.add_argument("--n-paths", help="Number of parallel paths")
+    parser.add_argument("--width", help="Bit width of a sample")
+    parser.add_argument("--frq", help="Frequency of the circuit")
+    parser.add_argument("--sets-of-pes", help="Sets of processing elements to split across the parallel paths")
+
+    args=parser.parse_args()
+
+    n_trees = int(args.n_trees)
+    max_depth = int(args.max_depth)
+    min_depth = int(args.min_depth)
+    n_attr = int(args.n_attr)
+    n_classes = int(args.n_classes)
+    n_paths = int(args.n_paths)
+    width = int(args.width)
+    early_termination = 0
     n_depths = max_depth - min_depth + 1
-    frq = sys.argv[9]
-    set_of_pes = int(sys.argv[10])
+    frq = int(args.frq)
+    set_of_pes = int(args.sets_of_pes)
+
+    # n_trees = int(sys.argv[1])
+    # max_depth = int(sys.argv[2])
+    # min_depth = int(sys.argv[3])
+    # n_attr = int(sys.argv[4])
+    # n_classes = int(sys.argv[5])
+    # n_paths = int(sys.argv[6])
+    # width = int(sys.argv[7])
+    # early_termination = int(sys.argv[8])
+    # n_depths = max_depth - min_depth + 1
+    # frq = sys.argv[9]
+    # set_of_pes = int(sys.argv[10])
 
     fsloader = jinja2.FileSystemLoader(r'./')
     env = jinja2.Environment(loader=fsloader)
@@ -200,16 +226,17 @@ def main():
         <Processor Endianness="Little" InstPath="zynq_ultra_ps_e_0">
     """
 
+    bram_size = 4096
     for i in range(len(brams)):
         placement = brams[i].split("_")[1]
-        begin = i * 2048
-        end = begin + 2047
+        begin = i * bram_size
+        end = begin + bram_size - 1
         mmi += f"""
         <AddressSpace Name="stump_bram_{i}" Begin="{begin}" End="{end}" CoreMemory_Width="32">
             <BusBlock>
                 <BitLane MemType="RAMB32" Placement="{placement}">
                     <DataWidth MSB="31" LSB="0"/>
-                    <AddressRange Begin="0" End="2047"/>
+                    <AddressRange Begin="0" End="{bram_size - 1}"/>
                     <Parity ON="false" NumBits="0"/>
                 </BitLane>
             </BusBlock>
