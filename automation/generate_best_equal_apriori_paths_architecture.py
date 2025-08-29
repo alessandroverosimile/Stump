@@ -9,7 +9,7 @@ import argparse
 sys.path.append("../")
 
 VIVADO_VERSION = 2021.2
-VIVADO_SETTINGS = "\"C:\\Xilinx\\Vivado\\2021.2\\settings64.bat\""
+# VIVADO_SETTINGS = "\"C:\\Xilinx\\Vivado\\2021.2\\settings64.bat\""
 
 # Mirrors the logic in VerilogGenerator.scala
 def gen_structure_list(n_paths, n_trees, max_depth, set_of_pes):
@@ -141,7 +141,8 @@ def main():
     # In stump, the number of PEs (which is half of moyogi) is multiplied by 2 because it's used to hook the BRAMs
     template.stream(n_pes=stump_n_pes*2, dma_bits=dma_bits, trgt_freq=frq, width=width_bytes, dma_bytes=dma_bytes,ps_version=ps_version).dump('vivadoScript.tcl')
 
-    cmd = VIVADO_SETTINGS + f" & vivado -nojournal -nolog -mode batch -source vivadoScript.tcl"
+    # cmd = VIVADO_SETTINGS + f" & vivado -nojournal -nolog -mode batch -source vivadoScript.tcl"
+    cmd = f"/bin/bash -c 'source /home/xilinx/Vivado/{VIVADO_VERSION}/settings64.sh && vivado -nojournal -nolog -mode batch -source vivadoScript.tcl'"
     success = os.system(cmd)
 
     if(success > 0):
@@ -171,7 +172,8 @@ def main():
     template.stream(extract_brams_command="\n".join(brams_to_extract), n_paths=n_paths).dump('synth_and_impl.tcl')
     print("\n".join(brams_to_extract))
 
-    cmd = VIVADO_SETTINGS + " & vivado -nojournal -nolog -mode batch -source synth_and_impl.tcl"
+    # cmd = VIVADO_SETTINGS + " & vivado -nojournal -nolog -mode batch -source synth_and_impl.tcl"
+    cmd = f"/bin/bash -c 'source /home/xilinx/Vivado/{VIVADO_VERSION}/settings64.sh && vivado -nojournal -nolog -mode batch -source synth_and_impl.tcl'"
     success = os.system(cmd)
 
     if(success > 0):
