@@ -2,6 +2,118 @@ import numpy as np
 import pandas as pd
 import sys
 from sklearn.preprocessing import LabelEncoder
+from scipy.stats import skew, kurtosis
+from scipy.signal import welch, hilbert
+import librosa
+import h5py
+import tqdm
+
+def extract_features(signal_3c, sampling_rate=100.0):
+    """
+    Extracts features from a 3-channel seismic signal.
+    
+    Parameters:
+        signal_3c: np.ndarray of shape (3, 400)
+        sampling_rate: float, e.g., 100 Hz
+    
+    Returns:
+        feature_dict: dict of extracted features
+    """
+    features = []
+    
+    for i in range(3):
+        x = signal_3c[i]
+
+        # Time-domain features
+        features.append(np.sqrt(np.mean(x ** 2)))
+        features.append(np.max(np.abs(x)))
+        features.append(((x[:-1] * x[1:]) < 0).sum())
+        features.append(skew(x))
+        features.append(kurtosis(x))
+        features.append(np.sum(np.square(x / np.linalg.norm(x) + 1e-12) * np.log2(np.square(x / np.linalg.norm(x) + 1e-12))))
+
+        # Frequency-domain features
+        freqs, psd = welch(x, fs=sampling_rate)
+        psd_norm = psd / np.sum(psd + 1e-12)
+        spec_centroid = np.sum(freqs * psd_norm)
+        features.append(spec_centroid)
+        features.append(np.sqrt(np.sum(((freqs - spec_centroid) ** 2) * psd_norm)))
+        features.append(-np.sum(psd_norm * np.log2(psd_norm + 1e-12)))
+        features.append(freqs[np.argmax(psd)])
+
+        # Wavelet features (MFCCs for general representation)
+        mfccs = librosa.feature.mfcc(y=x.astype(float), sr=sampling_rate, n_mfcc=5)
+        for j in range(mfccs.shape[0]):
+            features.append(np.mean(mfccs[j]))
+
+    # Polarization features (3-component)
+    # Covariance matrix
+    cov = np.cov(signal_3c)
+    eigvals, _ = np.linalg.eigh(cov)
+    eigvals = np.sort(eigvals)[::-1]
+    # Rectilinearity: ratio of largest to sum of all
+    features.append(eigvals[0] / np.sum(eigvals + 1e-12))
+    features.append((eigvals[0] - eigvals[1]) / (eigvals[0] + eigvals[1] + eigvals[2] + 1e-12))
+    
+    # Hilbert-based features
+    analytic = hilbert(signal_3c, axis=1)
+    envelope = np.abs(analytic)
+    inst_freq = np.diff(np.unwrap(np.angle(analytic)), axis=1) * sampling_rate / (2 * np.pi)
+    for i in range(3):
+        features.append(np.mean(envelope[i]))
+        features.append(np.mean(inst_freq[i]))
+    return features
+
+def convert_into_features():
+    with h5py.File("scsn_ps_2000_2017_shuf.hdf5", 'r') as f:
+        X = f['X'][:]
+        Y = f['Y'][:]
+    rows = []
+    for i in tqdm(range(X.shape[0])):
+        row = extract_features(X[i,:,:])
+        row.append(Y[i])
+        rows.append(row)
+
+    pd.DataFrame(rows).to_csv("scsn_ps_advanced_extraced.csv")
+
+def import_earthquake(split_pctgs, dataset_index=0):
+    
+    if dataset_index==0:
+        dataset = pd.read_csv("data/scsn_ps_advanced_extracted.csv")
+        dataset = dataset.drop(columns=["Unnamed: 0"])
+    elif dataset_index==1:
+        dataset = pd.read_csv("data/scsn_ps_extracted.csv")
+        dataset = dataset.drop(columns=["Unnamed: 0"])
+        dataset["spEnergy_0"] = dataset["spEnergy_0"].apply(lambda x: complex(x).real)
+        dataset["spEnergy_1"] = dataset["spEnergy_1"].apply(lambda x: complex(x).real)
+        dataset["spEnergy_2"] = dataset["spEnergy_2"].apply(lambda x: complex(x).real)
+    else:
+        d1 = pd.read_csv("data/scsn_ps_advanced_extracted.csv")
+        d1 = d1.drop(columns=["Unnamed: 0", "53"])
+        d2 = pd.read_csv("data/scsn_ps_extracted.csv")
+        d2 = d2.drop(columns=["Unnamed: 0"])
+        d2["spEnergy_0"] = d2["spEnergy_0"].apply(lambda x: complex(x).real)
+        d2["spEnergy_1"] = d2["spEnergy_1"].apply(lambda x: complex(x).real)
+        d2["spEnergy_2"] = d2["spEnergy_2"].apply(lambda x: complex(x).real)
+        dataset = pd.concat([d1,d2], axis=1)
+
+    dataset = dataset.to_numpy()     
+    np.random.seed(0) #for reproducibility
+    np.random.shuffle(dataset)
+    n_samples = dataset.shape[0]
+
+    cum_pctg = 0
+    X_sets = []
+    Y_sets = []
+    for pctg in split_pctgs:
+        start_index = int(cum_pctg*n_samples)
+        cum_pctg += pctg
+        end_index = int(cum_pctg*n_samples)
+        x_set = dataset[start_index:end_index,:-1]
+        X_sets.append(x_set)
+        Y_sets.append(dataset[start_index:end_index,-1])
+
+    return X_sets, Y_sets
 
 def calculate_params(matrix): 
     params = []
